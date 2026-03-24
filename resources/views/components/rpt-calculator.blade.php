@@ -1,162 +1,232 @@
-<div x-data="rptCalculator()" class="bg-white rounded-3xl shadow-xl p-8 border border-slate-100">
+<div x-data="rptCalculator()" class="bg-white rounded-3xl shadow-xl p-8 border border-slate-100 max-w-2xl mx-auto">
+    <!-- Progress Indicator -->
+    <div class="flex items-center justify-between mb-8 px-2">
+        <template x-for="s in [1, 2, 3]" :key="s">
+            <div class="flex items-center flex-1 last:flex-none">
+                <div 
+                    :class="step >= s ? 'bg-blue-600 text-white' : 'bg-slate-100 text-slate-400'"
+                    class="w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold transition-all duration-300"
+                    x-text="s"
+                ></div>
+                <div 
+                    x-show="s < 3"
+                    :class="step > s ? 'bg-blue-600' : 'bg-slate-100'"
+                    class="h-1 flex-1 mx-2 rounded-full transition-all duration-300"
+                ></div>
+            </div>
+        </template>
+    </div>
+
     <div class="space-y-6">
-        <!-- Market Value -->
-        <div>
-            <label class="block text-sm font-bold text-slate-700 mb-2 uppercase tracking-wide">Fair Market Value (PHP) <span class="text-red-500">*</span></label>
-            <div class="relative">
-                <span class="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 font-bold">₱</span>
-                <input 
-                    type="number" 
-                    x-model="marketValue" 
-                    @input="error = null"
-                    :class="error ? 'border-red-500 bg-red-50/30' : 'border-slate-100'"
-                    class="w-full pl-10 pr-4 py-4 bg-slate-50 border-2 rounded-2xl focus:border-blue-500 outline-none text-xl font-bold"
-                    placeholder="5,000,000"
-                >
-            </div>
-            <template x-if="error">
-                <p class="text-red-500 text-[10px] font-bold mt-1 uppercase tracking-wider" x-text="error"></p>
-            </template>
-        </div>
-
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <!-- Property Kind -->
-            <div>
-                <label class="block text-sm font-bold text-slate-700 mb-2 uppercase tracking-wide">Property Kind</label>
-                <select x-model="propertyKind" class="w-full px-4 py-4 bg-slate-50 border-2 border-slate-100 rounded-2xl focus:border-blue-500 outline-none font-semibold">
-                    <template x-for="kind in propertyKinds" :key="kind.id">
-                        <option :value="kind.id" x-text="kind.name"></option>
-                    </template>
-                </select>
-            </div>
-
-            <!-- Property Type / Classification -->
-            <div>
-                <label class="block text-sm font-bold text-slate-700 mb-2 uppercase tracking-wide">Classification</label>
-                <select x-model="propertyType" class="w-full px-4 py-4 bg-slate-50 border-2 border-slate-100 rounded-2xl focus:border-blue-500 outline-none font-semibold">
-                    <template x-for="type in propertyTypes" :key="type.id">
-                        <option :value="type.id" x-text="type.name"></option>
-                    </template>
-                </select>
-            </div>
-        </div>
-
-        <!-- Location -->
-        <div>
-            <label class="block text-sm font-bold text-slate-700 mb-2 uppercase tracking-wide">Location (LGU)</label>
-            <select x-model="locationId" class="w-full px-4 py-4 bg-slate-50 border-2 border-slate-100 rounded-2xl focus:border-blue-500 outline-none font-semibold">
-                <template x-for="loc in locations" :key="loc.id">
-                    <option :value="loc.id" x-text="loc.name"></option>
-                </template>
-            </select>
-        </div>
-
-        <!-- Payment Type -->
-        <div class="bg-slate-50 p-6 rounded-2xl border-2 border-slate-100">
-            <label class="block text-sm font-bold text-slate-700 mb-4 uppercase tracking-wide">Payment Type</label>
-            <div class="grid grid-cols-2 gap-3 mb-4">
-                <button 
-                    @click="paymentType = 'annual'" 
-                    :class="paymentType === 'annual' ? 'bg-slate-900 text-white border-slate-900' : 'bg-white text-slate-600 border-slate-200'"
-                    class="py-3 px-2 rounded-xl border-2 font-bold text-xs transition-all uppercase"
-                >Annual</button>
-                <button 
-                    @click="paymentType = 'quarterly'" 
-                    :class="paymentType === 'quarterly' ? 'bg-slate-900 text-white border-slate-900' : 'bg-white text-slate-600 border-slate-200'"
-                    class="py-3 px-2 rounded-xl border-2 font-bold text-xs transition-all uppercase"
-                >Quarterly</button>
-            </div>
-
-            <div x-show="paymentType === 'quarterly'" x-transition class="grid grid-cols-2 gap-4">
-                <div>
-                    <label class="block text-[10px] font-bold text-slate-500 mb-1 uppercase">From Quarter</label>
-                    <select x-model="startQuarter" class="w-full px-3 py-2 bg-white border-2 border-slate-200 rounded-xl outline-none font-bold text-slate-700 text-sm">
-                        <option value="1">1st Qtr</option>
-                        <option value="2">2nd Qtr</option>
-                        <option value="3">3rd Qtr</option>
-                        <option value="4">4th Qtr</option>
-                    </select>
+        <!-- Step 1: Basic Info -->
+        <div x-show="step === 1" x-transition:enter="transition ease-out duration-300" x-transition:enter-start="opacity-0 transform translate-x-4" x-transition:enter-end="opacity-100 transform translate-x-0">
+            <div class="space-y-6">
+                <div class="bg-blue-50 border-l-4 border-blue-400 p-4 rounded-r-xl mb-6">
+                    <div class="flex items-start gap-3">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-blue-500 mt-0.5" viewBox="0 0 20 20" fill="currentColor">
+                            <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clip-rule="evenodd" />
+                        </svg>
+                        <p class="text-sm text-blue-700">
+                            <strong>Tip:</strong> You can find the <strong>Fair Market Value</strong> on your latest Tax Declaration document.
+                        </p>
+                    </div>
                 </div>
                 <div>
-                    <label class="block text-[10px] font-bold text-slate-500 mb-1 uppercase">To Quarter</label>
-                    <select x-model="endQuarter" class="w-full px-3 py-2 bg-white border-2 border-slate-200 rounded-xl outline-none font-bold text-slate-700 text-sm">
-                        <option value="1" :disabled="startQuarter > 1">1st Qtr</option>
-                        <option value="2" :disabled="startQuarter > 2">2nd Qtr</option>
-                        <option value="3" :disabled="startQuarter > 3">3rd Qtr</option>
-                        <option value="4" :disabled="startQuarter > 4">4th Qtr</option>
+                    <label class="block text-sm font-bold text-slate-700 mb-2 uppercase tracking-wide">Fair Market Value (PHP) <span class="text-red-500">*</span></label>
+                    <div class="relative">
+                        <span class="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 font-bold">₱</span>
+                        <input 
+                            type="number" 
+                            x-model="marketValue" 
+                            @input="error = null"
+                            :class="error ? 'border-red-500 bg-red-50/30' : 'border-slate-100'"
+                            class="w-full pl-10 pr-4 py-4 bg-slate-50 border-2 rounded-2xl focus:border-blue-500 outline-none text-xl font-bold"
+                            placeholder="5,000,000"
+                        >
+                    </div>
+                    <template x-if="error">
+                        <p class="text-red-500 text-[10px] font-bold mt-1 uppercase tracking-wider" x-text="error"></p>
+                    </template>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div>
+                        <label class="block text-sm font-bold text-slate-700 mb-2 uppercase tracking-wide">Property Kind</label>
+                        <select x-model="propertyKind" class="w-full px-4 py-4 bg-slate-50 border-2 border-slate-100 rounded-2xl focus:border-blue-500 outline-none font-semibold">
+                            <template x-for="kind in propertyKinds" :key="kind.id">
+                                <option :value="kind.id" x-text="kind.name"></option>
+                            </template>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-bold text-slate-700 mb-2 uppercase tracking-wide">Classification</label>
+                        <select x-model="propertyType" class="w-full px-4 py-4 bg-slate-50 border-2 border-slate-100 rounded-2xl focus:border-blue-500 outline-none font-semibold">
+                            <template x-for="type in propertyTypes" :key="type.id">
+                                <option :value="type.id" x-text="type.name"></option>
+                            </template>
+                        </select>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-sm font-bold text-slate-700 mb-2 uppercase tracking-wide">Location (LGU)</label>
+                    <select x-model="locationId" class="w-full px-4 py-4 bg-slate-50 border-2 border-slate-100 rounded-2xl focus:border-blue-500 outline-none font-semibold">
+                        <template x-for="loc in locations" :key="loc.id">
+                            <option :value="loc.id" x-text="loc.name"></option>
+                        </template>
                     </select>
                 </div>
+
+                <button @click="nextStep()" class="w-full bg-slate-900 text-white py-4 rounded-2xl font-bold hover:bg-slate-800 transition-all flex items-center justify-center gap-2">
+                    Next Step
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+                        <path fill-rule="evenodd" d="M10.293 3.293a1 1 0 011.414 0l6 6a1 1 0 010 1.414l-6 6a1 1 0 01-1.414-1.414L14.586 11H3a1 1 0 110-2h11.586l-4.293-4.293a1 1 0 010-1.414z" clip-rule="evenodd" />
+                    </svg>
+                </button>
             </div>
         </div>
 
-        <!-- Payment Timing -->
-        <div class="bg-slate-50 p-6 rounded-2xl border-2 border-slate-100">
-            <label class="block text-sm font-bold text-slate-700 mb-4 uppercase tracking-wide">Payment Timing</label>
-            <div class="grid grid-cols-3 gap-3">
-                <button 
-                    @click="paymentTiming = 'early'" 
-                    :class="paymentTiming === 'early' ? 'bg-green-600 text-white border-green-600' : 'bg-white text-slate-600 border-slate-200'"
-                    class="py-3 px-2 rounded-xl border-2 font-bold text-xs transition-all uppercase"
-                >Early</button>
-                <button 
-                    @click="paymentTiming = 'on-time'" 
-                    :class="paymentTiming === 'on-time' ? 'bg-blue-600 text-white border-blue-600' : 'bg-white text-slate-600 border-slate-200'"
-                    class="py-3 px-2 rounded-xl border-2 font-bold text-xs transition-all uppercase"
-                >On-Time</button>
-                <button 
-                    @click="paymentTiming = 'late'" 
-                    :class="paymentTiming === 'late' ? 'bg-red-600 text-white border-red-600' : 'bg-white text-slate-600 border-slate-200'"
-                    class="py-3 px-2 rounded-xl border-2 font-bold text-xs transition-all uppercase"
-                >Late</button>
-            </div>
+        <!-- Step 2: Payment Details -->
+        <div x-show="step === 2" x-transition:enter="transition ease-out duration-300" x-transition:enter-start="opacity-0 transform translate-x-4" x-transition:enter-end="opacity-100 transform translate-x-0">
+            <div class="space-y-6">
+                <div class="bg-blue-50 border-l-4 border-blue-400 p-4 rounded-r-xl mb-6">
+                    <div class="flex items-start gap-3">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-blue-500 mt-0.5" viewBox="0 0 20 20" fill="currentColor">
+                            <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clip-rule="evenodd" />
+                        </svg>
+                        <p class="text-sm text-blue-700">
+                            <strong>Tip:</strong> Paying <strong>Early</strong> often grants you a discount of up to 20% depending on your LGU.
+                        </p>
+                    </div>
+                </div>
+                <div class="bg-slate-50 p-6 rounded-2xl border-2 border-slate-100">
+                    <label class="block text-sm font-bold text-slate-700 mb-4 uppercase tracking-wide">Payment Type</label>
+                    <div class="grid grid-cols-2 gap-3 mb-4">
+                        <button 
+                            @click="paymentType = 'annual'" 
+                            :class="paymentType === 'annual' ? 'bg-slate-900 text-white border-slate-900' : 'bg-white text-slate-600 border-slate-200'"
+                            class="py-3 px-2 rounded-xl border-2 font-bold text-xs transition-all uppercase"
+                        >Annual</button>
+                        <button 
+                            @click="paymentType = 'quarterly'" 
+                            :class="paymentType === 'quarterly' ? 'bg-slate-900 text-white border-slate-900' : 'bg-white text-slate-600 border-slate-200'"
+                            class="py-3 px-2 rounded-xl border-2 font-bold text-xs transition-all uppercase"
+                        >Quarterly</button>
+                    </div>
 
-            <!-- Discount Input (Visible if Early) -->
-            <div x-show="paymentTiming === 'early'" x-transition class="mt-4">
-                <label class="block text-xs font-bold text-slate-500 mb-1 uppercase">Discount Rate (%)</label>
-                <input type="number" x-model="discountRate" class="w-full px-4 py-2 bg-white border-2 border-slate-200 rounded-xl outline-none font-bold">
-            </div>
+                    <div x-show="paymentType === 'quarterly'" x-transition class="grid grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-[10px] font-bold text-slate-500 mb-1 uppercase">From Quarter</label>
+                            <select x-model="startQuarter" class="w-full px-3 py-2 bg-white border-2 border-slate-200 rounded-xl outline-none font-bold text-slate-700 text-sm">
+                                <option value="1">1st Qtr</option>
+                                <option value="2">2nd Qtr</option>
+                                <option value="3">3rd Qtr</option>
+                                <option value="4">4th Qtr</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-[10px] font-bold text-slate-500 mb-1 uppercase">To Quarter</label>
+                            <select x-model="endQuarter" class="w-full px-3 py-2 bg-white border-2 border-slate-200 rounded-xl outline-none font-bold text-slate-700 text-sm">
+                                <option value="1" :disabled="startQuarter > 1">1st Qtr</option>
+                                <option value="2" :disabled="startQuarter > 2">2nd Qtr</option>
+                                <option value="3" :disabled="startQuarter > 3">3rd Qtr</option>
+                                <option value="4" :disabled="startQuarter > 4">4th Qtr</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
 
-            <!-- Penalty Input (Visible if Late) -->
-            <div x-show="paymentTiming === 'late'" x-transition class="mt-4">
-                <label class="block text-xs font-bold text-slate-500 mb-1 uppercase">Months Delayed</label>
-                <input type="number" x-model="monthsDelayed" class="w-full px-4 py-2 bg-white border-2 border-slate-200 rounded-xl outline-none font-bold">
-                <p class="text-[10px] text-slate-400 mt-1 font-medium italic">*2% penalty per month (max 72%)</p>
+                <div class="bg-slate-50 p-6 rounded-2xl border-2 border-slate-100">
+                    <label class="block text-sm font-bold text-slate-700 mb-4 uppercase tracking-wide">Payment Timing</label>
+                    <div class="grid grid-cols-3 gap-3">
+                        <button 
+                            @click="paymentTiming = 'early'" 
+                            :class="paymentTiming === 'early' ? 'bg-green-600 text-white border-green-600' : 'bg-white text-slate-600 border-slate-200'"
+                            class="py-3 px-2 rounded-xl border-2 font-bold text-xs transition-all uppercase"
+                        >Early</button>
+                        <button 
+                            @click="paymentTiming = 'on-time'" 
+                            :class="paymentTiming === 'on-time' ? 'bg-blue-600 text-white border-blue-600' : 'bg-white text-slate-600 border-slate-200'"
+                            class="py-3 px-2 rounded-xl border-2 font-bold text-xs transition-all uppercase"
+                        >On-Time</button>
+                        <button 
+                            @click="paymentTiming = 'late'" 
+                            :class="paymentTiming === 'late' ? 'bg-red-600 text-white border-red-600' : 'bg-white text-slate-600 border-slate-200'"
+                            class="py-3 px-2 rounded-xl border-2 font-bold text-xs transition-all uppercase"
+                        >Late</button>
+                    </div>
+
+                    <div x-show="paymentTiming === 'early'" x-transition class="mt-4">
+                        <label class="block text-xs font-bold text-slate-500 mb-1 uppercase">Discount Rate (%)</label>
+                        <input type="number" x-model="discountRate" class="w-full px-4 py-2 bg-white border-2 border-slate-200 rounded-xl outline-none font-bold">
+                    </div>
+
+                    <div x-show="paymentTiming === 'late'" x-transition class="mt-4">
+                        <label class="block text-xs font-bold text-slate-500 mb-1 uppercase">Months Delayed</label>
+                        <input type="number" x-model="monthsDelayed" class="w-full px-4 py-2 bg-white border-2 border-slate-200 rounded-xl outline-none font-bold">
+                    </div>
+                </div>
+
+                <div class="flex gap-4">
+                    <button @click="step = 1" class="flex-1 bg-slate-100 text-slate-600 py-4 rounded-2xl font-bold hover:bg-slate-200 transition-all">
+                        Back
+                    </button>
+                    <button @click="calculate()" class="flex-[2] bg-blue-600 text-white py-4 rounded-2xl font-bold hover:bg-blue-700 transition-all shadow-lg shadow-blue-200">
+                        Calculate Tax
+                    </button>
+                </div>
             </div>
         </div>
 
-        <!-- Results -->
-        <div x-show="totalTax > 0" x-transition class="mt-8 pt-8 border-t border-dashed border-slate-200">
-            <div class="bg-slate-900 rounded-2xl p-6 text-center shadow-lg">
-                <span class="text-slate-400 text-sm font-bold uppercase tracking-widest">Net Tax Payable</span>
-                <div class="text-4xl font-black text-white mt-1" x-text="formatCurrency(totalTax)"></div>
-            </div>
-            
-            <div class="mt-6 space-y-3">
-                <div class="flex justify-between text-sm">
-                    <span class="text-slate-500">Payment Period</span>
-                    <span class="font-bold text-slate-700 uppercase" x-text="paymentType === 'annual' ? 'Full Year (4 Qtrs)' : startQuarter + (startQuarter == 1 ? 'st' : startQuarter == 2 ? 'nd' : startQuarter == 3 ? 'rd' : 'th') + ' to ' + endQuarter + (endQuarter == 1 ? 'st' : endQuarter == 2 ? 'nd' : endQuarter == 3 ? 'rd' : 'th') + ' Qtr'"></span>
+        <!-- Step 3: Results -->
+        <div x-show="step === 3" x-transition:enter="transition ease-out duration-300" x-transition:enter-start="opacity-0 transform translate-x-4" x-transition:enter-end="opacity-100 transform translate-x-0">
+            <div class="space-y-6">
+                <div class="bg-slate-900 rounded-2xl p-8 text-center shadow-lg">
+                    <span class="text-slate-400 text-sm font-bold uppercase tracking-widest">Net Tax Payable</span>
+                    <div class="text-5xl font-black text-white mt-2" x-text="formatCurrency(totalTax)"></div>
                 </div>
-                <div class="flex justify-between text-sm">
-                    <span class="text-slate-500">Sub-total (Basic + SEF)</span>
-                    <span class="font-bold text-slate-700" x-text="formatCurrency(subTotal)"></span>
+                
+                <div class="bg-slate-50 rounded-2xl p-6 space-y-4">
+                    <div class="flex justify-between text-sm">
+                        <span class="text-slate-500">Payment Period</span>
+                        <span class="font-bold text-slate-700 uppercase text-right" x-text="paymentType === 'annual' ? 'Full Year (4 Qtrs)' : startQuarter + (startQuarter == 1 ? 'st' : startQuarter == 2 ? 'nd' : startQuarter == 3 ? 'rd' : 'th') + ' to ' + endQuarter + (endQuarter == 1 ? 'st' : endQuarter == 2 ? 'nd' : endQuarter == 3 ? 'rd' : 'th') + ' Qtr'"></span>
+                    </div>
+                    <div class="flex justify-between text-sm">
+                        <span class="text-slate-500">Sub-total (Basic + SEF)</span>
+                        <span class="font-bold text-slate-700" x-text="formatCurrency(subTotal)"></span>
+                    </div>
+                    <div x-show="discount > 0" class="flex justify-between text-sm text-green-600 font-bold">
+                        <span>Discount</span>
+                        <span x-text="'- ' + formatCurrency(discount)"></span>
+                    </div>
+                    <div x-show="penalty > 0" class="flex justify-between text-sm text-red-600 font-bold">
+                        <span>Penalty</span>
+                        <span x-text="'+ ' + formatCurrency(penalty)"></span>
+                    </div>
+                    <div class="pt-4 border-t border-slate-200 flex flex-col gap-1 text-[10px] text-slate-400 font-medium uppercase tracking-wider">
+                        <div class="flex justify-between">
+                            <span>Assessment Level:</span>
+                            <span x-text="assessmentLevel + '%'"></span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span>Assessed Value:</span>
+                            <span x-text="formatCurrency(assessedValue)"></span>
+                        </div>
+                    </div>
                 </div>
-                <div x-show="discount > 0" class="flex justify-between text-sm text-green-600 font-bold">
-                    <span>Discount</span>
-                    <span x-text="'- ' + formatCurrency(discount)"></span>
-                </div>
-                <div x-show="penalty > 0" class="flex justify-between text-sm text-red-600 font-bold">
-                    <span>Penalty</span>
-                    <span x-text="'+ ' + formatCurrency(penalty)"></span>
-                </div>
-                <div class="pt-3 border-t border-slate-100 flex justify-between text-xs">
-                    <span class="text-slate-400 italic">Assessment Level: <span x-text="assessmentLevel + '%'"></span></span>
-                    <span class="text-slate-400 italic">Assessed Value: <span x-text="formatCurrency(assessedValue)"></span></span>
-                </div>
-            </div>
 
-            <button @click="if(!marketValue) { error = 'Please enter the market value to calculate.'; return; } error = null; openLeadModal()" class="w-full mt-8 bg-blue-600 text-white py-4 rounded-2xl font-bold hover:bg-blue-700 transition-all shadow-lg shadow-blue-200">
-                Download Official Breakdown PDF
-            </button>
+                <div class="flex flex-col gap-3">
+                    <button @click="openLeadModal()" class="w-full bg-blue-600 text-white py-4 rounded-2xl font-bold hover:bg-blue-700 transition-all shadow-lg shadow-blue-200 flex items-center justify-center gap-2">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+                            <path fill-rule="evenodd" d="M3 17a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm3.293-7.707a1 1 0 011.414 0L9 10.586V3a1 1 0 112 0v7.586l1.293-1.293a1 1 0 111.414 1.414l-3 3a1 1 0 01-1.414 0l-3-3a1 1 0 010-1.414z" clip-rule="evenodd" />
+                        </svg>
+                        Download Detailed PDF
+                    </button>
+                    <button @click="step = 1; marketValue = '';" class="w-full bg-slate-100 text-slate-600 py-4 rounded-2xl font-bold hover:bg-slate-200 transition-all">
+                        New Calculation
+                    </button>
+                </div>
+            </div>
         </div>
     </div>
 </div>
@@ -164,6 +234,7 @@
 <script>
 function rptCalculator() {
     return {
+        step: 1,
         marketValue: '',
         error: null,
         locationId: 1,
@@ -192,6 +263,17 @@ function rptCalculator() {
             { id: 'ind', name: 'Industrial' },
             { id: 'agr', name: 'Agricultural' }
         ],
+        nextStep() {
+            if (!this.marketValue) {
+                this.error = 'Please enter the market value.';
+                return;
+            }
+            this.error = null;
+            this.step = 2;
+        },
+        calculate() {
+            this.step = 3;
+        },
         get assessmentLevel() {
             const kind = this.propertyKind;
             const type = this.propertyType;
@@ -270,9 +352,9 @@ function rptCalculator() {
             return '₱' + Number(val).toLocaleString();
         },
         openLeadModal() {
-            // In production, this would trigger a direct download or a non-restrictive modal
             alert('Downloading your detailed RPT breakdown PDF directly. No email required!');
         }
     }
 }
 </script>
+
