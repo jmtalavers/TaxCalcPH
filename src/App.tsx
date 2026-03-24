@@ -626,471 +626,482 @@ export default function App() {
         </div>
       </nav>
 
-      {/* --- Hero Section --- */}
-      <section className="relative pt-16 pb-24 overflow-hidden">
-        <div className="absolute top-0 left-1/2 -translate-x-1/2 w-full h-full -z-10">
-          <div className="absolute top-[-10%] left-[-10%] w-[40%] h-[40%] bg-blue-100/50 rounded-full blur-3xl" />
-          <div className="absolute bottom-[10%] right-[-5%] w-[30%] h-[30%] bg-indigo-100/50 rounded-full blur-3xl" />
-        </div>
-
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid lg:grid-cols-2 gap-16 items-center">
-            {/* Left: Copy */}
-            <motion.div 
-              initial={{ opacity: 0, x: -20 }}
-              animate={{ opacity: 1, x: 0 }}
-              transition={{ duration: 0.6 }}
-            >
-              <div className="inline-flex items-center gap-2 bg-blue-50 text-blue-700 px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider mb-6">
-                <ShieldCheck className="w-4 h-4" />
-                Updated for 2024 LGU Guidelines
+      {/* --- Main Content --- */}
+      <main>
+        {activeTab === 'calculator' && (
+          <>
+            {/* --- Hero Section --- */}
+            <section className="relative pt-16 pb-24 overflow-hidden">
+              <div className="absolute top-0 left-1/2 -translate-x-1/2 w-full h-full -z-10">
+                <div className="absolute top-[-10%] left-[-10%] w-[40%] h-[40%] bg-blue-100/50 rounded-full blur-3xl" />
+                <div className="absolute bottom-[10%] right-[-5%] w-[30%] h-[30%] bg-indigo-100/50 rounded-full blur-3xl" />
               </div>
-              <h1 className="text-5xl lg:text-6xl font-extrabold text-slate-900 leading-[1.1] mb-6">
-                Calculate Your <span className="text-blue-600">Property Tax</span> in Seconds.
-              </h1>
-              <p className="text-lg text-slate-600 mb-8 max-w-lg leading-relaxed">
-                Stop guessing your Real Property Tax (RPT). Get accurate calculations based on the latest Philippine LGU assessment levels and tax rates.
-              </p>
-              
-              <div className="flex flex-col sm:flex-row gap-4 mb-12">
-                <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-full bg-green-100 flex items-center justify-center">
-                    <CheckCircle2 className="text-green-600 w-6 h-6" />
-                  </div>
-                  <span className="text-sm font-medium text-slate-700">100% Free to Use</span>
-                </div>
-                <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-full bg-blue-100 flex items-center justify-center">
-                    <TrendingUp className="text-blue-600 w-6 h-6" />
-                  </div>
-                  <span className="text-sm font-medium text-slate-700">Latest LGU Rates</span>
-                </div>
-              </div>
-            </motion.div>
 
-            {/* Right: Calculator Widget */}
-            <motion.div 
-              initial={{ opacity: 0, scale: 0.95 }}
-              animate={{ opacity: 1, scale: 1 }}
-              transition={{ duration: 0.6, delay: 0.2 }}
-              className="bg-white rounded-3xl shadow-2xl shadow-blue-200/50 border border-slate-100 p-8 lg:p-10"
-            >
-              {/* Progress Indicator */}
-              <div className="flex items-center gap-4 mb-8">
-                {[1, 2, 3].map((s) => (
-                  <div key={s} className="flex-1 flex items-center gap-2">
-                    <div className={`w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold transition-all ${
-                      currentStep === s 
-                        ? 'bg-blue-600 text-white ring-4 ring-blue-100' 
-                        : currentStep > s 
-                          ? 'bg-green-500 text-white' 
-                          : 'bg-slate-100 text-slate-400'
-                    }`}>
-                      {currentStep > s ? <CheckCircle2 className="w-4 h-4" /> : s}
+              <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div className="grid lg:grid-cols-2 gap-16 items-center">
+                  {/* Left: Copy */}
+                  <motion.div 
+                    initial={{ opacity: 0, x: -20 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    transition={{ duration: 0.6 }}
+                  >
+                    <div className="inline-flex items-center gap-2 bg-blue-50 text-blue-700 px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider mb-6">
+                      <ShieldCheck className="w-4 h-4" />
+                      Updated for 2024 LGU Guidelines
                     </div>
-                    <div className={`hidden sm:block h-1 flex-1 rounded-full ${currentStep > s ? 'bg-green-500' : 'bg-slate-100'}`} />
-                  </div>
-                ))}
-              </div>
-
-              <div className="space-y-6">
-                <AnimatePresence mode="wait">
-                  {currentStep === 1 && (
-                    <motion.div 
-                      key="step1"
-                      initial={{ opacity: 0, x: 20 }}
-                      animate={{ opacity: 1, x: 0 }}
-                      exit={{ opacity: 0, x: -20 }}
-                      className="space-y-6"
-                    >
-                      {/* Idle Message Status */}
-                      <div className="flex items-center gap-2 px-3 py-1.5 bg-blue-50/50 text-blue-600 rounded-xl text-[10px] font-bold uppercase tracking-widest border border-blue-100/50 w-fit">
-                        <span className="relative flex h-1.5 w-1.5">
-                          <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-blue-400 opacity-75"></span>
-                          <span className="relative inline-flex rounded-full h-1.5 w-1.5 bg-blue-500"></span>
-                        </span>
-                        {idleMessage}
-                      </div>
-
-                      <div className="bg-blue-50 border-l-4 border-blue-400 p-4 rounded-r-xl mb-6">
-                        <div className="flex items-start gap-3">
-                          <Info className="w-5 h-5 text-blue-500 mt-0.5" />
-                          <p className="text-sm text-blue-700">
-                            <strong>Tip:</strong> You can find the <strong>Fair Market Value</strong> on your latest Tax Declaration document.
-                          </p>
+                    <h1 className="text-5xl lg:text-6xl font-extrabold text-slate-900 leading-[1.1] mb-6">
+                      Calculate Your <span className="text-blue-600">Property Tax</span> in Seconds.
+                    </h1>
+                    <p className="text-lg text-slate-600 mb-8 max-w-lg leading-relaxed">
+                      Stop guessing your Real Property Tax (RPT). Get accurate calculations based on the latest Philippine LGU assessment levels and tax rates.
+                    </p>
+                    
+                    <div className="flex flex-col sm:flex-row gap-4 mb-12">
+                      <div className="flex items-center gap-3">
+                        <div className="w-10 h-10 rounded-full bg-green-100 flex items-center justify-center">
+                          <CheckCircle2 className="text-green-600 w-6 h-6" />
                         </div>
+                        <span className="text-sm font-medium text-slate-700">100% Free to Use</span>
                       </div>
-
-                      {/* Market Value Input */}
-                      <div>
-                        <label className="block text-sm font-bold text-slate-700 mb-2 uppercase tracking-wide">
-                          Fair Market Value (PHP) <span className="text-red-500">*</span>
-                        </label>
-                        <div className="relative">
-                          <span className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 font-bold">₱</span>
-                          <input 
-                            type="text"
-                            placeholder="e.g. 5,000,000"
-                            className={`w-full pl-10 pr-4 py-4 bg-slate-50 border-2 rounded-2xl focus:border-blue-500 focus:ring-0 transition-all text-xl font-bold text-slate-800 ${
-                              error ? 'border-red-500 bg-red-50/30' : 'border-slate-100'
-                            }`}
-                            value={marketValue}
-                            onChange={(e) => {
-                              const val = e.target.value.replace(/[^0-9]/g, '');
-                              setMarketValue(val.replace(/\B(?=(\d{3})+(?!\d))/g, ","));
-                              if (val) setError(null);
-                            }}
-                          />
+                      <div className="flex items-center gap-3">
+                        <div className="w-10 h-10 rounded-full bg-blue-100 flex items-center justify-center">
+                          <TrendingUp className="text-blue-600 w-6 h-6" />
                         </div>
-                        {error && (
-                          <motion.p 
-                            initial={{ opacity: 0, y: -5 }} 
-                            animate={{ opacity: 1, y: 0 }} 
-                            className="text-red-500 text-[10px] font-bold mt-1 uppercase tracking-wider"
+                        <span className="text-sm font-medium text-slate-700">Latest LGU Rates</span>
+                      </div>
+                    </div>
+                  </motion.div>
+
+                  {/* Right: Calculator Widget */}
+                  <motion.div 
+                    initial={{ opacity: 0, scale: 0.95 }}
+                    animate={{ opacity: 1, scale: 1 }}
+                    transition={{ duration: 0.6, delay: 0.2 }}
+                    className="bg-white rounded-3xl shadow-2xl shadow-blue-200/50 border border-slate-100 p-8 lg:p-10"
+                  >
+                    {/* Progress Indicator */}
+                    <div className="flex items-center gap-4 mb-8">
+                      {[1, 2, 3].map((s) => (
+                        <div key={s} className="flex-1 flex items-center gap-2">
+                          <div className={`w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold transition-all ${
+                            currentStep === s 
+                              ? 'bg-blue-600 text-white ring-4 ring-blue-100' 
+                              : currentStep > s 
+                                ? 'bg-green-500 text-white' 
+                                : 'bg-slate-100 text-slate-400'
+                          }`}>
+                            {currentStep > s ? <CheckCircle2 className="w-4 h-4" /> : s}
+                          </div>
+                          <div className={`hidden sm:block h-1 flex-1 rounded-full ${currentStep > s ? 'bg-green-500' : 'bg-slate-100'}`} />
+                        </div>
+                      ))}
+                    </div>
+
+                    <div className="space-y-6">
+                      <AnimatePresence mode="wait">
+                        {currentStep === 1 && (
+                          <motion.div 
+                            key="step1"
+                            initial={{ opacity: 0, x: 20 }}
+                            animate={{ opacity: 1, x: 0 }}
+                            exit={{ opacity: 0, x: -20 }}
+                            className="space-y-6"
                           >
-                            {error}
-                          </motion.p>
+                            {/* Idle Message Status */}
+                            <div className="flex items-center gap-2 px-3 py-1.5 bg-blue-50/50 text-blue-600 rounded-xl text-[10px] font-bold uppercase tracking-widest border border-blue-100/50 w-fit">
+                              <span className="relative flex h-1.5 w-1.5">
+                                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-blue-400 opacity-75"></span>
+                                <span className="relative inline-flex rounded-full h-1.5 w-1.5 bg-blue-500"></span>
+                              </span>
+                              {idleMessage}
+                            </div>
+
+                            <div className="bg-blue-50 border-l-4 border-blue-400 p-4 rounded-r-xl mb-6">
+                              <div className="flex items-start gap-3">
+                                <Info className="w-5 h-5 text-blue-500 mt-0.5" />
+                                <p className="text-sm text-blue-700">
+                                  <strong>Tip:</strong> You can find the <strong>Fair Market Value</strong> on your latest Tax Declaration document.
+                                </p>
+                              </div>
+                            </div>
+
+                            {/* Market Value Input */}
+                            <div>
+                              <label className="block text-sm font-bold text-slate-700 mb-2 uppercase tracking-wide">
+                                Fair Market Value (PHP) <span className="text-red-500">*</span>
+                              </label>
+                              <div className="relative">
+                                <span className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 font-bold">₱</span>
+                                <input 
+                                  type="text"
+                                  placeholder="e.g. 5,000,000"
+                                  className={`w-full pl-10 pr-4 py-4 bg-slate-50 border-2 rounded-2xl focus:border-blue-500 focus:ring-0 transition-all text-xl font-bold text-slate-800 ${
+                                    error ? 'border-red-500 bg-red-50/30' : 'border-slate-100'
+                                  }`}
+                                  value={marketValue}
+                                  onChange={(e) => {
+                                    const val = e.target.value.replace(/[^0-9]/g, '');
+                                    setMarketValue(val.replace(/\B(?=(\d{3})+(?!\d))/g, ","));
+                                    if (val) setError(null);
+                                  }}
+                                />
+                              </div>
+                              {error && (
+                                <motion.p 
+                                  initial={{ opacity: 0, y: -5 }} 
+                                  animate={{ opacity: 1, y: 0 }} 
+                                  className="text-red-500 text-[10px] font-bold mt-1 uppercase tracking-wider"
+                                >
+                                  {error}
+                                </motion.p>
+                              )}
+                            </div>
+
+                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                              {/* Property Kind Select */}
+                              <div>
+                                <label className="block text-sm font-bold text-slate-700 mb-2 uppercase tracking-wide">
+                                  Property Kind
+                                </label>
+                                <div className="relative">
+                                  <Building2 className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 w-5 h-5" />
+                                  <select 
+                                    className="w-full pl-12 pr-10 py-4 bg-slate-50 border-2 border-slate-100 rounded-2xl appearance-none focus:border-blue-500 transition-all font-semibold text-slate-700"
+                                    value={propertyKind}
+                                    onChange={(e) => setPropertyKind(e.target.value)}
+                                  >
+                                    {PROPERTY_KINDS.map(kind => (
+                                      <option key={kind.id} value={kind.id}>{kind.name}</option>
+                                    ))}
+                                  </select>
+                                  <ChevronDown className="absolute right-4 top-1/2 -translate-y-1/2 text-slate-400 w-5 h-5 pointer-events-none" />
+                                </div>
+                              </div>
+
+                              {/* Property Type Select */}
+                              <div>
+                                <label className="block text-sm font-bold text-slate-700 mb-2 uppercase tracking-wide">
+                                  Classification
+                                </label>
+                                <div className="relative">
+                                  <Info className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 w-5 h-5" />
+                                  <select 
+                                    className="w-full pl-12 pr-10 py-4 bg-slate-50 border-2 border-slate-100 rounded-2xl appearance-none focus:border-blue-500 transition-all font-semibold text-slate-700"
+                                    value={propertyType}
+                                    onChange={(e) => setPropertyType(e.target.value)}
+                                  >
+                                    {PROPERTY_TYPES.map(type => (
+                                      <option key={type.id} value={type.id}>{type.name}</option>
+                                    ))}
+                                  </select>
+                                  <ChevronDown className="absolute right-4 top-1/2 -translate-y-1/2 text-slate-400 w-5 h-5 pointer-events-none" />
+                                </div>
+                              </div>
+                            </div>
+
+                            {/* Location Select */}
+                            <div>
+                              <label className="block text-sm font-bold text-slate-700 mb-2 uppercase tracking-wide">
+                                Location (LGU)
+                              </label>
+                              <div className="relative">
+                                <MapPin className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 w-5 h-5" />
+                                <select 
+                                  className="w-full pl-12 pr-10 py-4 bg-slate-50 border-2 border-slate-100 rounded-2xl appearance-none focus:border-blue-500 transition-all font-semibold text-slate-700"
+                                  value={locationId}
+                                  onChange={(e) => setLocationId(Number(e.target.value))}
+                                >
+                                  {LOCATIONS.map(loc => (
+                                    <option key={loc.id} value={loc.id}>{loc.name}</option>
+                                  ))}
+                                </select>
+                                <ChevronDown className="absolute right-4 top-1/2 -translate-y-1/2 text-slate-400 w-5 h-5 pointer-events-none" />
+                              </div>
+                            </div>
+
+                            <button 
+                              onClick={() => {
+                                if (!marketValue) {
+                                  setError('Please enter the market value to continue.');
+                                  return;
+                                }
+                                setError(null);
+                                setCurrentStep(2);
+                              }}
+                              className="w-full bg-blue-600 text-white py-5 rounded-2xl font-bold text-lg hover:bg-blue-700 hover:shadow-lg hover:shadow-blue-200 transition-all flex items-center justify-center gap-2 group"
+                            >
+                              Next Step
+                              <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
+                            </button>
+                          </motion.div>
                         )}
-                      </div>
 
-                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-                        {/* Property Kind Select */}
-                        <div>
-                          <label className="block text-sm font-bold text-slate-700 mb-2 uppercase tracking-wide">
-                            Property Kind
-                          </label>
-                          <div className="relative">
-                            <Building2 className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 w-5 h-5" />
-                            <select 
-                              className="w-full pl-12 pr-10 py-4 bg-slate-50 border-2 border-slate-100 rounded-2xl appearance-none focus:border-blue-500 transition-all font-semibold text-slate-700"
-                              value={propertyKind}
-                              onChange={(e) => setPropertyKind(e.target.value)}
-                            >
-                              {PROPERTY_KINDS.map(kind => (
-                                <option key={kind.id} value={kind.id}>{kind.name}</option>
-                              ))}
-                            </select>
-                            <ChevronDown className="absolute right-4 top-1/2 -translate-y-1/2 text-slate-400 w-5 h-5 pointer-events-none" />
-                          </div>
-                        </div>
-
-                        {/* Property Type Select */}
-                        <div>
-                          <label className="block text-sm font-bold text-slate-700 mb-2 uppercase tracking-wide">
-                            Classification
-                          </label>
-                          <div className="relative">
-                            <Info className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 w-5 h-5" />
-                            <select 
-                              className="w-full pl-12 pr-10 py-4 bg-slate-50 border-2 border-slate-100 rounded-2xl appearance-none focus:border-blue-500 transition-all font-semibold text-slate-700"
-                              value={propertyType}
-                              onChange={(e) => setPropertyType(e.target.value)}
-                            >
-                              {PROPERTY_TYPES.map(type => (
-                                <option key={type.id} value={type.id}>{type.name}</option>
-                              ))}
-                            </select>
-                            <ChevronDown className="absolute right-4 top-1/2 -translate-y-1/2 text-slate-400 w-5 h-5 pointer-events-none" />
-                          </div>
-                        </div>
-                      </div>
-
-                      {/* Location Select */}
-                      <div>
-                        <label className="block text-sm font-bold text-slate-700 mb-2 uppercase tracking-wide">
-                          Location (LGU)
-                        </label>
-                        <div className="relative">
-                          <MapPin className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 w-5 h-5" />
-                          <select 
-                            className="w-full pl-12 pr-10 py-4 bg-slate-50 border-2 border-slate-100 rounded-2xl appearance-none focus:border-blue-500 transition-all font-semibold text-slate-700"
-                            value={locationId}
-                            onChange={(e) => setLocationId(Number(e.target.value))}
+                        {currentStep === 2 && (
+                          <motion.div 
+                            key="step2"
+                            initial={{ opacity: 0, x: 20 }}
+                            animate={{ opacity: 1, x: 0 }}
+                            exit={{ opacity: 0, x: -20 }}
+                            className="space-y-6"
                           >
-                            {LOCATIONS.map(loc => (
-                              <option key={loc.id} value={loc.id}>{loc.name}</option>
-                            ))}
-                          </select>
-                          <ChevronDown className="absolute right-4 top-1/2 -translate-y-1/2 text-slate-400 w-5 h-5 pointer-events-none" />
-                        </div>
-                      </div>
-
-                      <button 
-                        onClick={() => {
-                          if (!marketValue) {
-                            setError('Please enter the market value to continue.');
-                            return;
-                          }
-                          setError(null);
-                          setCurrentStep(2);
-                        }}
-                        className="w-full bg-blue-600 text-white py-5 rounded-2xl font-bold text-lg hover:bg-blue-700 hover:shadow-lg hover:shadow-blue-200 transition-all flex items-center justify-center gap-2 group"
-                      >
-                        Next Step
-                        <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
-                      </button>
-                    </motion.div>
-                  )}
-
-                  {currentStep === 2 && (
-                    <motion.div 
-                      key="step2"
-                      initial={{ opacity: 0, x: 20 }}
-                      animate={{ opacity: 1, x: 0 }}
-                      exit={{ opacity: 0, x: -20 }}
-                      className="space-y-6"
-                    >
-                      <div className="bg-blue-50 border-l-4 border-blue-400 p-4 rounded-r-xl mb-6">
-                        <div className="flex items-start gap-3">
-                          <Info className="w-5 h-5 text-blue-500 mt-0.5" />
-                          <p className="text-sm text-blue-700">
-                            <strong>Tip:</strong> Paying <strong>Early</strong> often grants you a discount of up to 20% depending on your LGU.
-                          </p>
-                        </div>
-                      </div>
-
-                      {/* Payment Type */}
-                      <div className="bg-slate-50 p-6 rounded-2xl border-2 border-slate-100">
-                        <label className="block text-sm font-bold text-slate-700 mb-4 uppercase tracking-wide">
-                          Payment Type
-                        </label>
-                        <div className="grid grid-cols-2 gap-3 mb-4">
-                          {(['annual', 'quarterly'] as const).map((type) => (
-                            <button 
-                              key={type}
-                              onClick={() => setPaymentType(type)}
-                              className={`py-3 px-2 rounded-xl border-2 font-bold text-xs transition-all uppercase ${
-                                paymentType === type 
-                                  ? 'bg-slate-900 text-white border-slate-900'
-                                  : 'bg-white text-slate-600 border-slate-200 hover:border-slate-300'
-                              }`}
-                            >
-                              {type}
-                            </button>
-                          ))}
-                        </div>
-
-                        {paymentType === 'quarterly' && (
-                          <motion.div initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }} className="grid grid-cols-2 gap-4">
-                            <div>
-                              <label className="block text-[10px] font-bold text-slate-500 mb-1 uppercase">From Quarter</label>
-                              <select 
-                                className="w-full px-3 py-2 bg-white border-2 border-slate-200 rounded-xl outline-none font-bold text-slate-700 text-sm"
-                                value={startQuarter}
-                                onChange={(e) => setStartQuarter(Number(e.target.value))}
-                              >
-                                {[1, 2, 3, 4].map(q => <option key={q} value={q}>{q}{q === 1 ? 'st' : q === 2 ? 'nd' : q === 3 ? 'rd' : 'th'} Qtr</option>)}
-                              </select>
+                            <div className="bg-blue-50 border-l-4 border-blue-400 p-4 rounded-r-xl mb-6">
+                              <div className="flex items-start gap-3">
+                                <Info className="w-5 h-5 text-blue-500 mt-0.5" />
+                                <p className="text-sm text-blue-700">
+                                  <strong>Tip:</strong> Paying <strong>Early</strong> often grants you a discount of up to 20% depending on your LGU.
+                                </p>
+                              </div>
                             </div>
-                            <div>
-                              <label className="block text-[10px] font-bold text-slate-500 mb-1 uppercase">To Quarter</label>
-                              <select 
-                                className="w-full px-3 py-2 bg-white border-2 border-slate-200 rounded-xl outline-none font-bold text-slate-700 text-sm"
-                                value={endQuarter}
-                                onChange={(e) => setEndQuarter(Math.max(startQuarter, Number(e.target.value)))}
+
+                            {/* Payment Type */}
+                            <div className="bg-slate-50 p-6 rounded-2xl border-2 border-slate-100">
+                              <label className="block text-sm font-bold text-slate-700 mb-4 uppercase tracking-wide">
+                                Payment Type
+                              </label>
+                              <div className="grid grid-cols-2 gap-3 mb-4">
+                                {(['annual', 'quarterly'] as const).map((type) => (
+                                  <button 
+                                    key={type}
+                                    onClick={() => setPaymentType(type)}
+                                    className={`py-3 px-2 rounded-xl border-2 font-bold text-xs transition-all uppercase ${
+                                      paymentType === type 
+                                        ? 'bg-slate-900 text-white border-slate-900'
+                                        : 'bg-white text-slate-600 border-slate-200 hover:border-slate-300'
+                                    }`}
+                                  >
+                                    {type}
+                                  </button>
+                                ))}
+                              </div>
+
+                              {paymentType === 'quarterly' && (
+                                <motion.div initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }} className="grid grid-cols-2 gap-4">
+                                  <div>
+                                    <label className="block text-[10px] font-bold text-slate-500 mb-1 uppercase">From Quarter</label>
+                                    <select 
+                                      className="w-full px-3 py-2 bg-white border-2 border-slate-200 rounded-xl outline-none font-bold text-slate-700 text-sm"
+                                      value={startQuarter}
+                                      onChange={(e) => setStartQuarter(Number(e.target.value))}
+                                    >
+                                      {[1, 2, 3, 4].map(q => <option key={q} value={q}>{q}{q === 1 ? 'st' : q === 2 ? 'nd' : q === 3 ? 'rd' : 'th'} Qtr</option>)}
+                                    </select>
+                                  </div>
+                                  <div>
+                                    <label className="block text-[10px] font-bold text-slate-500 mb-1 uppercase">To Quarter</label>
+                                    <select 
+                                      className="w-full px-3 py-2 bg-white border-2 border-slate-200 rounded-xl outline-none font-bold text-slate-700 text-sm"
+                                      value={endQuarter}
+                                      onChange={(e) => setEndQuarter(Math.max(startQuarter, Number(e.target.value)))}
+                                    >
+                                      {[1, 2, 3, 4].map(q => <option key={q} value={q} disabled={q < startQuarter}>{q}{q === 1 ? 'st' : q === 2 ? 'nd' : q === 3 ? 'rd' : 'th'} Qtr</option>)}
+                                    </select>
+                                  </div>
+                                </motion.div>
+                              )}
+                            </div>
+
+                            {/* Payment Timing */}
+                            <div className="bg-slate-50 p-6 rounded-2xl border-2 border-slate-100">
+                              <label className="block text-sm font-bold text-slate-700 mb-4 uppercase tracking-wide">
+                                Payment Timing
+                              </label>
+                              <div className="grid grid-cols-3 gap-3">
+                                {(['early', 'on-time', 'late'] as const).map((timing) => (
+                                  <button 
+                                    key={timing}
+                                    onClick={() => setPaymentTiming(timing)}
+                                    className={`py-3 px-2 rounded-xl border-2 font-bold text-xs transition-all uppercase ${
+                                      paymentTiming === timing 
+                                        ? (timing === 'early' ? 'bg-green-600 text-white border-green-600' : 
+                                           timing === 'late' ? 'bg-red-600 text-white border-red-600' : 
+                                           'bg-blue-600 text-white border-blue-600')
+                                        : 'bg-white text-slate-600 border-slate-200 hover:border-slate-300'
+                                    }`}
+                                  >
+                                    {timing.replace('-', ' ')}
+                                  </button>
+                                ))}
+                              </div>
+
+                              {paymentTiming === 'early' && (
+                                <motion.div initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }} className="mt-4">
+                                  <label className="block text-xs font-bold text-slate-500 mb-1 uppercase">Discount Rate (%)</label>
+                                  <input 
+                                    type="number" 
+                                    min="0"
+                                    className="w-full px-4 py-2 bg-white border-2 border-slate-200 rounded-xl outline-none font-bold text-slate-700 focus:border-green-500 transition-all"
+                                    value={discountRate}
+                                    onChange={(e) => setDiscountRate(Math.max(0, Number(e.target.value)))}
+                                  />
+                                </motion.div>
+                              )}
+
+                              {paymentTiming === 'late' && (
+                                <motion.div initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }} className="mt-4">
+                                  <label className="block text-xs font-bold text-slate-500 mb-1 uppercase">Months Delayed</label>
+                                  <input 
+                                    type="number" 
+                                    min="0"
+                                    className="w-full px-4 py-2 bg-white border-2 border-slate-200 rounded-xl outline-none font-bold text-slate-700 focus:border-red-500 transition-all"
+                                    value={monthsDelayed}
+                                    onChange={(e) => setMonthsDelayed(Math.max(0, Number(e.target.value)))}
+                                  />
+                                  <p className="text-[10px] text-slate-400 mt-1 font-medium italic">*2% penalty per month (max 72%)</p>
+                                </motion.div>
+                              )}
+                            </div>
+
+                            <div className="flex gap-4">
+                              <button 
+                                onClick={() => setCurrentStep(1)}
+                                className="flex-1 bg-slate-100 text-slate-600 py-5 rounded-2xl font-bold text-lg hover:bg-slate-200 transition-all"
                               >
-                                {[1, 2, 3, 4].map(q => <option key={q} value={q} disabled={q < startQuarter}>{q}{q === 1 ? 'st' : q === 2 ? 'nd' : q === 3 ? 'rd' : 'th'} Qtr</option>)}
-                              </select>
+                                Back
+                              </button>
+                              <button 
+                                onClick={() => {
+                                  setShowResults(true);
+                                  setCurrentStep(3);
+                                }}
+                                className="flex-[2] bg-blue-600 text-white py-5 rounded-2xl font-bold text-lg hover:bg-blue-700 hover:shadow-lg hover:shadow-blue-200 transition-all flex items-center justify-center gap-2 group"
+                              >
+                                Calculate Now
+                                <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
+                              </button>
                             </div>
                           </motion.div>
                         )}
-                      </div>
 
-                      {/* Payment Timing */}
-                      <div className="bg-slate-50 p-6 rounded-2xl border-2 border-slate-100">
-                        <label className="block text-sm font-bold text-slate-700 mb-4 uppercase tracking-wide">
-                          Payment Timing
-                        </label>
-                        <div className="grid grid-cols-3 gap-3">
-                          {(['early', 'on-time', 'late'] as const).map((timing) => (
-                            <button 
-                              key={timing}
-                              onClick={() => setPaymentTiming(timing)}
-                              className={`py-3 px-2 rounded-xl border-2 font-bold text-xs transition-all uppercase ${
-                                paymentTiming === timing 
-                                  ? (timing === 'early' ? 'bg-green-600 text-white border-green-600' : 
-                                     timing === 'late' ? 'bg-red-600 text-white border-red-600' : 
-                                     'bg-blue-600 text-white border-blue-600')
-                                  : 'bg-white text-slate-600 border-slate-200 hover:border-slate-300'
-                              }`}
-                            >
-                              {timing.replace('-', ' ')}
-                            </button>
-                          ))}
-                        </div>
+                        {currentStep === 3 && results && (
+                          <motion.div 
+                            key="step3"
+                            initial={{ opacity: 0, y: 20 }}
+                            animate={{ opacity: 1, y: 0 }}
+                            exit={{ opacity: 0, y: -20 }}
+                            className="space-y-6"
+                          >
+                            <div className="bg-slate-900 rounded-2xl p-8 shadow-xl shadow-slate-200 text-center">
+                              <span className="block text-slate-400 text-xs font-bold uppercase tracking-widest mb-2">Net Tax Payable</span>
+                              <span className="block text-5xl font-black text-white mb-2">{formatCurrency(results.totalTax)}</span>
+                              <div className="inline-flex items-center gap-2 px-3 py-1 bg-blue-500/20 text-blue-400 rounded-full text-[10px] font-bold uppercase tracking-wider">
+                                <CheckCircle2 className="w-3 h-3" />
+                                Calculation Complete
+                              </div>
+                            </div>
 
-                        {paymentTiming === 'early' && (
-                          <motion.div initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }} className="mt-4">
-                            <label className="block text-xs font-bold text-slate-500 mb-1 uppercase">Discount Rate (%)</label>
-                            <input 
-                              type="number" 
-                              min="0"
-                              className="w-full px-4 py-2 bg-white border-2 border-slate-200 rounded-xl outline-none font-bold text-slate-700 focus:border-green-500 transition-all"
-                              value={discountRate}
-                              onChange={(e) => setDiscountRate(Math.max(0, Number(e.target.value)))}
-                            />
+                            <div className="space-y-4 bg-slate-50 p-6 rounded-2xl border border-slate-100">
+                              <div className="flex justify-between text-sm">
+                                <span className="text-slate-500 font-medium">Payment Period</span>
+                                <span className="font-bold text-slate-700 uppercase">
+                                  {paymentType === 'annual' ? 'Full Year (4 Qtrs)' : `${startQuarter}${startQuarter === 1 ? 'st' : startQuarter === 2 ? 'nd' : startQuarter === 3 ? 'rd' : 'th'} to ${endQuarter}${endQuarter === 1 ? 'st' : endQuarter === 2 ? 'nd' : endQuarter === 3 ? 'rd' : 'th'} Qtr`}
+                                </span>
+                              </div>
+                              <div className="flex justify-between text-sm">
+                                <span className="text-slate-500 font-medium">Sub-total (Basic + SEF)</span>
+                                <span className="font-bold text-slate-700">{formatCurrency(results.subTotal)}</span>
+                              </div>
+                              
+                              {results.discount > 0 && (
+                                <div className="flex justify-between text-sm text-green-600 font-bold">
+                                  <span>Early Payment Discount</span>
+                                  <span>- {formatCurrency(results.discount)}</span>
+                                </div>
+                              )}
+
+                              {results.penalty > 0 && (
+                                <div className="flex justify-between text-sm text-red-600 font-bold">
+                                  <span>Late Payment Penalty</span>
+                                  <span>+ {formatCurrency(results.penalty)}</span>
+                                </div>
+                              )}
+
+                              <div className="pt-4 border-t border-slate-200 grid grid-cols-2 gap-4">
+                                <div className="text-[10px] text-slate-400 uppercase tracking-wider">
+                                  <span className="block font-bold text-slate-500">Assessment Level</span>
+                                  {results.level}%
+                                </div>
+                                <div className="text-[10px] text-slate-400 uppercase tracking-wider text-right">
+                                  <span className="block font-bold text-slate-500">Assessed Value</span>
+                                  {formatCurrency(results.assessedValue)}
+                                </div>
+                              </div>
+                            </div>
+
+                            <div className="flex flex-col gap-3">
+                              <button 
+                                onClick={() => setIsModalOpen(true)}
+                                className="w-full bg-slate-900 text-white py-4 rounded-xl font-bold flex items-center justify-center gap-2 hover:bg-slate-800 transition-all"
+                              >
+                                <Download className="w-5 h-5" />
+                                Download Full Breakdown PDF
+                              </button>
+                              <button 
+                                onClick={() => {
+                                  setCurrentStep(1);
+                                  setShowResults(false);
+                                }}
+                                className="w-full text-slate-500 text-sm font-bold uppercase tracking-widest hover:text-blue-600 transition-colors py-2"
+                              >
+                                Start New Calculation
+                              </button>
+                            </div>
                           </motion.div>
                         )}
+                      </AnimatePresence>
 
-                        {paymentTiming === 'late' && (
-                          <motion.div initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }} className="mt-4">
-                            <label className="block text-xs font-bold text-slate-500 mb-1 uppercase">Months Delayed</label>
-                            <input 
-                              type="number" 
-                              min="0"
-                              className="w-full px-4 py-2 bg-white border-2 border-slate-200 rounded-xl outline-none font-bold text-slate-700 focus:border-red-500 transition-all"
-                              value={monthsDelayed}
-                              onChange={(e) => setMonthsDelayed(Math.max(0, Number(e.target.value)))}
-                            />
-                            <p className="text-[10px] text-slate-400 mt-1 font-medium italic">*2% penalty per month (max 72%)</p>
-                          </motion.div>
-                        )}
-                      </div>
-
-                      <div className="flex gap-4">
-                        <button 
-                          onClick={() => setCurrentStep(1)}
-                          className="flex-1 bg-slate-100 text-slate-600 py-5 rounded-2xl font-bold text-lg hover:bg-slate-200 transition-all"
-                        >
-                          Back
-                        </button>
-                        <button 
-                          onClick={() => {
-                            setShowResults(true);
-                            setCurrentStep(3);
-                          }}
-                          className="flex-[2] bg-blue-600 text-white py-5 rounded-2xl font-bold text-lg hover:bg-blue-700 hover:shadow-lg hover:shadow-blue-200 transition-all flex items-center justify-center gap-2 group"
-                        >
-                          Calculate Now
-                          <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
-                        </button>
-                      </div>
-                    </motion.div>
-                  )}
-
-                  {currentStep === 3 && results && (
-                    <motion.div 
-                      key="step3"
-                      initial={{ opacity: 0, y: 20 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      exit={{ opacity: 0, y: -20 }}
-                      className="space-y-6"
-                    >
-                      <div className="bg-slate-900 rounded-2xl p-8 shadow-xl shadow-slate-200 text-center">
-                        <span className="block text-slate-400 text-xs font-bold uppercase tracking-widest mb-2">Net Tax Payable</span>
-                        <span className="block text-5xl font-black text-white mb-2">{formatCurrency(results.totalTax)}</span>
-                        <div className="inline-flex items-center gap-2 px-3 py-1 bg-blue-500/20 text-blue-400 rounded-full text-[10px] font-bold uppercase tracking-wider">
-                          <CheckCircle2 className="w-3 h-3" />
-                          Calculation Complete
-                        </div>
-                      </div>
-
-                      <div className="space-y-4 bg-slate-50 p-6 rounded-2xl border border-slate-100">
-                        <div className="flex justify-between text-sm">
-                          <span className="text-slate-500 font-medium">Payment Period</span>
-                          <span className="font-bold text-slate-700 uppercase">
-                            {paymentType === 'annual' ? 'Full Year (4 Qtrs)' : `${startQuarter}${startQuarter === 1 ? 'st' : startQuarter === 2 ? 'nd' : startQuarter === 3 ? 'rd' : 'th'} to ${endQuarter}${endQuarter === 1 ? 'st' : endQuarter === 2 ? 'nd' : endQuarter === 3 ? 'rd' : 'th'} Qtr`}
-                          </span>
-                        </div>
-                        <div className="flex justify-between text-sm">
-                          <span className="text-slate-500 font-medium">Sub-total (Basic + SEF)</span>
-                          <span className="font-bold text-slate-700">{formatCurrency(results.subTotal)}</span>
-                        </div>
-                        
-                        {results.discount > 0 && (
-                          <div className="flex justify-between text-sm text-green-600 font-bold">
-                            <span>Early Payment Discount</span>
-                            <span>- {formatCurrency(results.discount)}</span>
-                          </div>
-                        )}
-
-                        {results.penalty > 0 && (
-                          <div className="flex justify-between text-sm text-red-600 font-bold">
-                            <span>Late Payment Penalty</span>
-                            <span>+ {formatCurrency(results.penalty)}</span>
-                          </div>
-                        )}
-
-                        <div className="pt-4 border-t border-slate-200 grid grid-cols-2 gap-4">
-                          <div className="text-[10px] text-slate-400 uppercase tracking-wider">
-                            <span className="block font-bold text-slate-500">Assessment Level</span>
-                            {results.level}%
-                          </div>
-                          <div className="text-[10px] text-slate-400 uppercase tracking-wider text-right">
-                            <span className="block font-bold text-slate-500">Assessed Value</span>
-                            {formatCurrency(results.assessedValue)}
-                          </div>
-                        </div>
-                      </div>
-
-                      <div className="flex flex-col gap-3">
-                        <button 
-                          onClick={() => setIsModalOpen(true)}
-                          className="w-full bg-slate-900 text-white py-4 rounded-xl font-bold flex items-center justify-center gap-2 hover:bg-slate-800 transition-all"
-                        >
-                          <Download className="w-5 h-5" />
-                          Download Full Breakdown PDF
-                        </button>
-                        <button 
-                          onClick={() => {
-                            setCurrentStep(1);
-                            setShowResults(false);
-                          }}
-                          className="w-full text-slate-500 text-sm font-bold uppercase tracking-widest hover:text-blue-600 transition-colors py-2"
-                        >
-                          Start New Calculation
-                        </button>
-                      </div>
-                    </motion.div>
-                  )}
-                </AnimatePresence>
-
-                <p className="text-center text-[10px] text-slate-400 uppercase tracking-widest font-bold">
-                  Step {currentStep} of 3
-                </p>
-              </div>
-            </motion.div>
-          </div>
-        </div>
-      </section>
-
-      {/* --- Trust Section --- */}
-      <section className="py-20 bg-white">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center mb-16">
-            <h2 className="text-3xl font-bold text-slate-900 mb-4">Why Property Owners Trust Us</h2>
-            <p className="text-slate-500 max-w-2xl mx-auto">We combine data from all 146 Philippine cities to give you the most accurate estimates possible.</p>
-          </div>
-          
-          <div className="grid md:grid-cols-3 gap-10">
-            {[
-              { 
-                icon: ShieldCheck, 
-                title: 'Data Accuracy', 
-                desc: 'Our database is manually updated every quarter to reflect the latest LGU ordinances.' 
-              },
-              { 
-                icon: FileText, 
-                title: 'Full Breakdown', 
-                desc: 'We don\'t just give you a number. We show you the fair market value vs assessed value.' 
-              },
-              { 
-                icon: Mail, 
-                title: 'Expert Support', 
-                desc: 'Need help with tax declarations? Our network of real estate experts is here for you.' 
-              }
-            ].map((feature, i) => (
-              <div key={i} className="p-8 rounded-3xl bg-slate-50 border border-slate-100 hover:border-blue-200 transition-all">
-                <div className="w-12 h-12 bg-blue-600 rounded-2xl flex items-center justify-center mb-6">
-                  <feature.icon className="text-white w-6 h-6" />
+                      <p className="text-center text-[10px] text-slate-400 uppercase tracking-widest font-bold">
+                        Step {currentStep} of 3
+                      </p>
+                    </div>
+                  </motion.div>
                 </div>
-                <h3 className="text-xl font-bold text-slate-900 mb-3">{feature.title}</h3>
-                <p className="text-slate-600 text-sm leading-relaxed">{feature.desc}</p>
               </div>
-            ))}
-          </div>
-        </div>
-      </section>
+            </section>
+
+            {/* --- Trust Section --- */}
+            <section className="py-20 bg-white">
+              <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div className="text-center mb-16">
+                  <h2 className="text-3xl font-bold text-slate-900 mb-4">Why Property Owners Trust Us</h2>
+                  <p className="text-slate-500 max-w-2xl mx-auto">We combine data from all 146 Philippine cities to give you the most accurate estimates possible.</p>
+                </div>
+                
+                <div className="grid md:grid-cols-3 gap-10">
+                  {[
+                    { 
+                      icon: ShieldCheck, 
+                      title: 'Data Accuracy', 
+                      desc: 'Our database is manually updated every quarter to reflect the latest LGU ordinances.' 
+                    },
+                    { 
+                      icon: FileText, 
+                      title: 'Full Breakdown', 
+                      desc: 'We don\'t just give you a number. We show you the fair market value vs assessed value.' 
+                    },
+                    { 
+                      icon: Mail, 
+                      title: 'Expert Support', 
+                      desc: 'Need help with tax declarations? Our network of real estate experts is here for you.' 
+                    }
+                  ].map((feature, i) => (
+                    <div key={i} className="p-8 rounded-3xl bg-slate-50 border border-slate-100 hover:border-blue-200 transition-all">
+                      <div className="w-12 h-12 bg-blue-600 rounded-2xl flex items-center justify-center mb-6">
+                        <feature.icon className="text-white w-6 h-6" />
+                      </div>
+                      <h3 className="text-xl font-bold text-slate-900 mb-3">{feature.title}</h3>
+                      <p className="text-slate-600 text-sm leading-relaxed">{feature.desc}</p>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </section>
+          </>
+        )}
+
+        {activeTab === 'how-it-works' && <HowItWorks />}
+        {activeTab === 'lgu-rates' && <LGURates />}
+        {activeTab === 'blog' && <Blog />}
+      </main>
 
       {/* --- Lead Capture Modal --- */}
       <AnimatePresence>
