@@ -7,8 +7,9 @@ class TaxCalculationService
     /**
      * Calculate Real Property Tax based on PH rules.
      */
-    public function calculate(float $marketValue, float $assessmentLevel, float $taxRate, float $sefRate = 1.0): array
+    public function calculate(float $marketValue, string $kind, string $type, float $taxRate, float $sefRate = 1.0): array
     {
+        $assessmentLevel = $this->getAssessmentLevel($kind, $type, $marketValue);
         $assessedValue = $marketValue * ($assessmentLevel / 100);
         $basicTax = $assessedValue * ($taxRate / 100);
         $sefTax = $assessedValue * ($sefRate / 100);
@@ -16,11 +17,61 @@ class TaxCalculationService
 
         return [
             'market_value' => $marketValue,
+            'assessment_level' => $assessmentLevel,
             'assessed_value' => $assessedValue,
             'basic_tax' => $basicTax,
             'sef_tax' => $sefTax,
             'total_tax' => $totalTax,
             'monthly' => $totalTax / 12,
         ];
+    }
+
+    private function getAssessmentLevel(string $kind, string $type, float $value): float
+    {
+        if ($kind === 'land') {
+            if ($type === 'res') return 20;
+            if ($type === 'agr') return 40;
+            return 50; // Commercial/Industrial
+        }
+
+        if ($kind === 'machinery') {
+            if ($type === 'res') return 40;
+            if ($type === 'agr') return 40;
+            return 80; // Commercial/Industrial
+        }
+
+        if ($kind === 'building') {
+            if ($type === 'res') {
+                if ($value <= 175000) return 0;
+                if ($value <= 300000) return 10;
+                if ($value <= 500000) return 20;
+                if ($value <= 750000) return 25;
+                if ($value <= 1000000) return 30;
+                if ($value <= 2000000) return 35;
+                if ($value <= 5000000) return 40;
+                if ($value <= 10000000) return 50;
+                return 60;
+            }
+            if ($type === 'com' || $type === 'ind') {
+                if ($value <= 300000) return 25;
+                if ($value <= 500000) return 30;
+                if ($value <= 750000) return 35;
+                if ($value <= 1000000) return 40;
+                if ($value <= 2000000) return 45;
+                if ($value <= 5000000) return 50;
+                if ($value <= 10000000) return 60;
+                return 70;
+            }
+            if ($type === 'agr') {
+                if ($value <= 175000) return 25;
+                if ($value <= 300000) return 30;
+                if ($value <= 500000) return 35;
+                if ($value <= 750000) return 40;
+                if ($value <= 1000000) return 45;
+                return 50;
+            }
+        }
+
+        return 20;
     }
 }
