@@ -12,444 +12,19 @@ import {
   TrendingUp,
   ChevronDown,
   Download,
-  BookOpen,
-  Table,
-  ChevronRight
+  AlertCircle
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
-
-// --- Tab Content Components ---
-const HowItWorks = () => (
-  <motion.div 
-    initial={{ opacity: 0, y: 20 }}
-    animate={{ opacity: 1, y: 0 }}
-    className="max-w-5xl mx-auto py-12 px-4"
-  >
-    <div className="text-center mb-16">
-      <h2 className="text-4xl font-black text-slate-900 mb-4">How RPT is Calculated</h2>
-      <p className="text-slate-500 max-w-2xl mx-auto">Understanding the formula behind your real property tax helps you plan your finances better.</p>
-    </div>
-
-    <div className="grid md:grid-cols-2 gap-8 mb-20">
-      {[
-        {
-          step: "01",
-          title: "Fair Market Value (FMV)",
-          desc: "This is the value of your property as determined by the LGU's Assessor's Office. It's usually found on your Tax Declaration.",
-          details: "FMV is updated every 3 years by the LGU through a General Revision of Assessments.",
-          icon: Building2
-        },
-        {
-          step: "02",
-          title: "Assessment Level",
-          desc: "A percentage (e.g., 20% for residential land) applied to the FMV to get the Assessed Value.",
-          details: "Levels vary by property kind (land, building, machinery) and use (residential, commercial, etc.).",
-          icon: Table
-        },
-        {
-          step: "03",
-          title: "Tax Rate",
-          desc: "Cities usually have a 2% rate, while provinces have 1%. This is applied to the Assessed Value.",
-          details: "This is the 'Basic Tax' component of your total property tax bill.",
-          icon: TrendingUp
-        },
-        {
-          step: "04",
-          title: "Special Education Fund (SEF)",
-          desc: "An additional 1% tax on the Assessed Value, mandated by law for public schools.",
-          details: "The SEF is collected alongside the basic tax and is used exclusively for local schools.",
-          icon: BookOpen
-        }
-      ].map((item, i) => (
-        <div key={i} className="flex flex-col gap-4 p-8 bg-white rounded-3xl border border-slate-100 shadow-sm hover:shadow-md transition-all">
-          <div className="flex items-center gap-4">
-            <div className="flex-shrink-0 w-12 h-12 bg-blue-600 rounded-xl flex items-center justify-center text-white font-black text-xl">
-              {item.step}
-            </div>
-            <h3 className="text-xl font-bold text-slate-900">{item.title}</h3>
-          </div>
-          <div>
-            <p className="text-slate-600 leading-relaxed mb-4">{item.desc}</p>
-            <div className="p-4 bg-slate-50 rounded-2xl text-xs text-slate-500 italic border border-slate-100">
-              {item.details}
-            </div>
-          </div>
-        </div>
-      ))}
-    </div>
-
-    {/* Example Calculation Section */}
-    <div className="bg-slate-900 rounded-[3rem] p-12 text-white mb-20 overflow-hidden relative">
-      <div className="absolute top-0 right-0 w-64 h-64 bg-blue-500/10 rounded-full blur-3xl -mr-32 -mt-32" />
-      <div className="relative z-10">
-        <h3 className="text-3xl font-black mb-8">Example Calculation</h3>
-        <div className="grid md:grid-cols-2 gap-12 items-center">
-          <div className="space-y-6">
-            <p className="text-slate-400 leading-relaxed">
-              Let's say you own a residential house in Quezon City with a Fair Market Value of <span className="text-white font-bold">₱5,000,000</span>.
-            </p>
-            <div className="space-y-4">
-              <div className="flex justify-between items-center border-b border-white/10 pb-2">
-                <span className="text-slate-400">Fair Market Value</span>
-                <span className="font-bold">₱5,000,000</span>
-              </div>
-              <div className="flex justify-between items-center border-b border-white/10 pb-2">
-                <span className="text-slate-400">Assessment Level (20%)</span>
-                <span className="font-bold">x 0.20</span>
-              </div>
-              <div className="flex justify-between items-center border-b border-white/10 pb-2 text-blue-400">
-                <span>Assessed Value</span>
-                <span className="font-bold">₱1,000,000</span>
-              </div>
-              <div className="flex justify-between items-center border-b border-white/10 pb-2">
-                <span className="text-slate-400">Basic Tax (2%)</span>
-                <span className="font-bold">₱20,000</span>
-              </div>
-              <div className="flex justify-between items-center border-b border-white/10 pb-2">
-                <span className="text-slate-400">SEF Tax (1%)</span>
-                <span className="font-bold">₱10,000</span>
-              </div>
-              <div className="flex justify-between items-center pt-4 text-2xl font-black">
-                <span className="text-white">Total Annual Tax</span>
-                <span className="text-green-400">₱30,000</span>
-              </div>
-            </div>
-          </div>
-          <div className="bg-white/5 p-8 rounded-3xl border border-white/10">
-            <h4 className="font-bold mb-4 flex items-center gap-2">
-              <Info className="w-5 h-5 text-blue-400" />
-              Key Takeaways
-            </h4>
-            <ul className="space-y-4 text-sm text-slate-300">
-              <li className="flex gap-3">
-                <div className="w-1.5 h-1.5 bg-blue-400 rounded-full mt-1.5 flex-shrink-0" />
-                Paying before the deadline can save you up to ₱6,000 (20% discount).
-              </li>
-              <li className="flex gap-3">
-                <div className="w-1.5 h-1.5 bg-blue-400 rounded-full mt-1.5 flex-shrink-0" />
-                Late payments incur a 2% monthly penalty (up to ₱600/month in this case).
-              </li>
-              <li className="flex gap-3">
-                <div className="w-1.5 h-1.5 bg-blue-400 rounded-full mt-1.5 flex-shrink-0" />
-                Quarterly payments are available if the annual total is too high to pay at once.
-              </li>
-            </ul>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    {/* Glossary Section */}
-    <div className="mb-20">
-      <h3 className="text-2xl font-bold text-slate-900 mb-8">Common Terms</h3>
-      <div className="grid sm:grid-cols-2 gap-4">
-        {[
-          { term: "Ad Valorem Tax", def: "A tax based on the value of real property." },
-          { term: "Assessed Value", def: "The value of the property multiplied by the assessment level." },
-          { term: "Tax Declaration", def: "A document issued by the LGU showing the property's value and tax due." },
-          { term: "Tax Amnesty", def: "A limited-time opportunity to pay unpaid taxes without penalties." },
-          { term: "Idle Land Tax", def: "An additional tax on lands that are not being used or developed." },
-          { term: "Transfer Tax", def: "Tax paid when ownership of a property is transferred to another person." }
-        ].map((item, i) => (
-          <div key={i} className="p-6 bg-slate-50 rounded-2xl border border-slate-100">
-            <span className="block font-bold text-slate-900 mb-1">{item.term}</span>
-            <p className="text-slate-500 text-sm">{item.def}</p>
-          </div>
-        ))}
-      </div>
-    </div>
-
-    {/* FAQ Section */}
-    <div className="max-w-3xl mx-auto">
-      <h3 className="text-2xl font-bold text-slate-900 mb-8 text-center">Frequently Asked Questions</h3>
-      <div className="space-y-4">
-        {[
-          {
-            q: "When is the deadline for RPT payment?",
-            a: "The annual deadline is usually March 31. For quarterly payments, deadlines are March 31, June 30, September 30, and December 31."
-          },
-          {
-            q: "Where can I pay my property tax?",
-            a: "You can pay at the Land Tax Division of the City or Municipal Treasurer's Office. Many LGUs now offer online payment portals."
-          },
-          {
-            q: "What happens if I don't pay?",
-            a: "Unpaid taxes accrue a 2% monthly penalty. If left unpaid for years, the LGU may auction your property to recover the tax debt."
-          }
-        ].map((faq, i) => (
-          <div key={i} className="p-6 bg-white rounded-2xl border border-slate-100">
-            <h4 className="font-bold text-slate-900 mb-2">{faq.q}</h4>
-            <p className="text-slate-600 text-sm leading-relaxed">{faq.a}</p>
-          </div>
-        ))}
-      </div>
-    </div>
-  </motion.div>
-);
-
-const LGURates = () => {
-  const [search, setSearch] = useState('');
-  const rates = [
-    { type: "Metro Manila Cities", basic: "2.0%", sef: "1.0%", total: "3.0%", examples: "Quezon City, Makati, Manila" },
-    { type: "Highly Urbanized Cities", basic: "2.0%", sef: "1.0%", total: "3.0%", examples: "Cebu City, Davao City" },
-    { type: "Component Cities", basic: "2.0%", sef: "1.0%", total: "3.0%", examples: "Antipolo, Bacoor, Imus" },
-    { type: "Provinces", basic: "1.0%", sef: "1.0%", total: "2.0%", examples: "Laguna, Cavite, Bulacan" },
-    { type: "Municipalities (Metro Manila)", basic: "2.0%", sef: "1.0%", total: "3.0%", examples: "Pateros" },
-    { type: "Municipalities (Provinces)", basic: "1.0%", sef: "1.0%", total: "2.0%", examples: "Kawit, Binan, Silang" }
-  ];
-
-  const filteredRates = rates.filter(r => 
-    r.type.toLowerCase().includes(search.toLowerCase()) || 
-    r.examples.toLowerCase().includes(search.toLowerCase())
-  );
-
-  return (
-    <motion.div 
-      initial={{ opacity: 0, y: 20 }}
-      animate={{ opacity: 1, y: 0 }}
-      className="max-w-5xl mx-auto py-12 px-4"
-    >
-      <div className="text-center mb-12">
-        <h2 className="text-4xl font-black text-slate-900 mb-4">LGU Tax Rates & Guidelines</h2>
-        <p className="text-slate-500 max-w-2xl mx-auto">Tax rates vary depending on the classification of the local government unit.</p>
-      </div>
-
-      <div className="mb-8 max-w-md mx-auto">
-        <div className="relative">
-          <Info className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 w-5 h-5" />
-          <input 
-            type="text" 
-            placeholder="Search city or location type..."
-            className="w-full pl-12 pr-4 py-4 bg-white border-2 border-slate-100 rounded-2xl focus:border-blue-500 transition-all outline-none font-medium"
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-          />
-        </div>
-      </div>
-
-      <div className="overflow-hidden bg-white rounded-[2rem] border border-slate-100 shadow-sm mb-16">
-        <table className="w-full text-left border-collapse">
-          <thead>
-            <tr className="bg-slate-50 border-b border-slate-100">
-              <th className="px-8 py-5 text-xs font-bold uppercase tracking-widest text-slate-500">Location Type</th>
-              <th className="px-8 py-5 text-xs font-bold uppercase tracking-widest text-slate-500">Basic Tax Rate</th>
-              <th className="px-8 py-5 text-xs font-bold uppercase tracking-widest text-slate-500">SEF Rate</th>
-              <th className="px-8 py-5 text-xs font-bold uppercase tracking-widest text-slate-500">Total Rate</th>
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-slate-50">
-            {filteredRates.length > 0 ? filteredRates.map((row, i) => (
-              <tr key={i} className="hover:bg-slate-50/50 transition-colors">
-                <td className="px-8 py-6">
-                  <span className="font-bold text-slate-700 block">{row.type}</span>
-                  <span className="text-[10px] text-slate-400 uppercase font-bold tracking-tighter">{row.examples}</span>
-                </td>
-                <td className="px-8 py-6 text-slate-600 font-medium">{row.basic}</td>
-                <td className="px-8 py-6 text-slate-600 font-medium">{row.sef}</td>
-                <td className="px-8 py-6 text-blue-600 font-black">{row.total}</td>
-              </tr>
-            )) : (
-              <tr>
-                <td colSpan={4} className="px-8 py-12 text-center text-slate-400 font-medium">No results found for "{search}"</td>
-              </tr>
-            )}
-          </tbody>
-        </table>
-      </div>
-
-      <div className="grid md:grid-cols-2 gap-8">
-        <div className="p-8 bg-blue-600 rounded-[2rem] text-white">
-          <h3 className="text-xl font-bold mb-6 flex items-center gap-2">
-            <CheckCircle2 className="w-6 h-6" />
-            Common Deadlines
-          </h3>
-          <div className="space-y-4">
-            <div className="flex justify-between items-center border-b border-white/10 pb-2">
-              <span className="text-blue-100">Annual Payment</span>
-              <span className="font-bold">March 31</span>
-            </div>
-            <div className="flex justify-between items-center border-b border-white/10 pb-2">
-              <span className="text-blue-100">1st Quarter</span>
-              <span className="font-bold">March 31</span>
-            </div>
-            <div className="flex justify-between items-center border-b border-white/10 pb-2">
-              <span className="text-blue-100">2nd Quarter</span>
-              <span className="font-bold">June 30</span>
-            </div>
-            <div className="flex justify-between items-center border-b border-white/10 pb-2">
-              <span className="text-blue-100">3rd Quarter</span>
-              <span className="font-bold">Sept 30</span>
-            </div>
-            <div className="flex justify-between items-center">
-              <span className="text-blue-100">4th Quarter</span>
-              <span className="font-bold">Dec 31</span>
-            </div>
-          </div>
-        </div>
-
-        <div className="p-8 bg-white rounded-[2rem] border border-slate-100 shadow-sm">
-          <h3 className="text-xl font-bold text-slate-900 mb-6 flex items-center gap-2">
-            <FileText className="w-6 h-6 text-blue-600" />
-            Required Documents
-          </h3>
-          <ul className="space-y-4">
-            {[
-              "Latest Tax Declaration (Original or Certified True Copy)",
-              "Previous Year's Official Receipt (RPT Receipt)",
-              "Valid Government ID of the Property Owner",
-              "Special Power of Attorney (if paying for someone else)",
-              "Title of Property (Transfer Certificate of Title)"
-            ].map((doc, i) => (
-              <li key={i} className="flex gap-3 text-sm text-slate-600">
-                <div className="w-5 h-5 rounded-full bg-blue-50 flex items-center justify-center flex-shrink-0">
-                  <div className="w-1.5 h-1.5 bg-blue-600 rounded-full" />
-                </div>
-                {doc}
-              </li>
-            ))}
-          </ul>
-        </div>
-      </div>
-
-      <p className="mt-12 text-center text-slate-400 text-sm italic">
-        *Rates and deadlines are based on the Local Government Code of 1991. Some LGUs may have specific ordinances that offer higher discounts or different deadlines.
-      </p>
-    </motion.div>
-  );
-};
-
-const Blog = () => (
-  <motion.div 
-    initial={{ opacity: 0, y: 20 }}
-    animate={{ opacity: 1, y: 0 }}
-    className="max-w-6xl mx-auto py-12 px-4"
-  >
-    <div className="text-center mb-16">
-      <h2 className="text-4xl font-black text-slate-900 mb-4">Tax Tips & Insights</h2>
-      <p className="text-slate-500 max-w-2xl mx-auto">Stay informed with the latest news and guides on property ownership in the Philippines.</p>
-    </div>
-
-    {/* Featured Post */}
-    <div className="mb-16">
-      <div className="group bg-slate-900 rounded-[3rem] overflow-hidden flex flex-col lg:flex-row items-center cursor-pointer hover:shadow-2xl transition-all">
-        <div className="lg:w-1/2 h-80 lg:h-[500px] overflow-hidden">
-          <img src="https://picsum.photos/seed/featured/1200/800" alt="Featured" className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" referrerPolicy="no-referrer" />
-        </div>
-        <div className="lg:w-1/2 p-12 lg:p-16">
-          <span className="inline-block bg-blue-600 text-white text-[10px] font-black px-3 py-1 rounded-full uppercase tracking-widest mb-6">Featured Article</span>
-          <h3 className="text-3xl lg:text-4xl font-black text-white mb-6 leading-tight group-hover:text-blue-400 transition-colors">The Ultimate 2024 Guide to Real Property Tax in the Philippines</h3>
-          <p className="text-slate-400 text-lg leading-relaxed mb-8">Everything you need to know about RPT, from assessment levels to payment channels and how to save thousands on discounts.</p>
-          <div className="flex items-center gap-4">
-            <div className="w-12 h-12 rounded-full bg-slate-800 flex items-center justify-center">
-              <FileText className="text-blue-400 w-6 h-6" />
-            </div>
-            <div>
-              <span className="block text-white font-bold">Admin Team</span>
-              <span className="text-slate-500 text-xs uppercase tracking-widest font-bold">15 Min Read</span>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <div className="grid md:grid-cols-3 gap-8">
-      {[
-        {
-          title: "5 Ways to Lower Your Property Tax",
-          excerpt: "Learn about tax amnesties, early payment discounts, and how to appeal your property assessment.",
-          date: "Mar 15, 2024",
-          category: "Guides",
-          image: "https://picsum.photos/seed/tax1/800/600"
-        },
-        {
-          title: "Understanding the Tax Reform (TRAIN Law)",
-          excerpt: "How recent changes in Philippine law affect property owners and inheritance taxes.",
-          date: "Mar 10, 2024",
-          category: "Legal",
-          image: "https://picsum.photos/seed/tax2/800/600"
-        },
-        {
-          title: "Guide to Buying Property in the Philippines",
-          excerpt: "A comprehensive guide for first-time home buyers, covering titles, taxes, and fees.",
-          date: "Mar 05, 2024",
-          category: "Real Estate",
-          image: "https://picsum.photos/seed/tax3/800/600"
-        },
-        {
-          title: "Online RPT Payment: Which Cities Support It?",
-          excerpt: "A list of LGUs that now allow you to pay your property taxes from the comfort of your home.",
-          date: "Feb 28, 2024",
-          category: "Tech",
-          image: "https://picsum.photos/seed/tax4/800/600"
-        },
-        {
-          title: "What is the Special Education Fund (SEF)?",
-          excerpt: "Ever wondered where that extra 1% goes? We break down how your taxes support local schools.",
-          date: "Feb 20, 2024",
-          category: "Education",
-          image: "https://picsum.photos/seed/tax5/800/600"
-        },
-        {
-          title: "Common Mistakes in Tax Declarations",
-          excerpt: "Avoid these frequent errors that could lead to overpaying or penalties in the future.",
-          date: "Feb 12, 2024",
-          category: "Tips",
-          image: "https://picsum.photos/seed/tax6/800/600"
-        }
-      ].map((post, i) => (
-        <div key={i} className="group bg-white rounded-[2.5rem] border border-slate-100 overflow-hidden hover:shadow-2xl hover:-translate-y-1 transition-all cursor-pointer">
-          <div className="h-56 overflow-hidden relative">
-            <img src={post.image} alt={post.title} className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700" referrerPolicy="no-referrer" />
-            <div className="absolute top-4 left-4 bg-white/90 backdrop-blur-md px-3 py-1 rounded-full text-[10px] font-black text-blue-600 uppercase tracking-widest shadow-sm">
-              {post.category}
-            </div>
-          </div>
-          <div className="p-8">
-            <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-3 block">{post.date}</span>
-            <h3 className="text-xl font-bold text-slate-900 mb-4 group-hover:text-blue-600 transition-colors leading-tight">{post.title}</h3>
-            <p className="text-slate-500 text-sm leading-relaxed mb-8 line-clamp-2">{post.excerpt}</p>
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2 text-blue-600 font-bold text-xs uppercase tracking-widest">
-                Read Article <ChevronRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
-              </div>
-              <div className="w-8 h-8 rounded-full bg-slate-50 flex items-center justify-center group-hover:bg-blue-600 group-hover:text-white transition-all">
-                <ArrowRight className="w-4 h-4" />
-              </div>
-            </div>
-          </div>
-        </div>
-      ))}
-    </div>
-  </motion.div>
-);
-
-// --- Mock Data (In a real app, this comes from Filament/MySQL) ---
-const LOCATIONS = [
-  { id: 1, name: 'Quezon City', rate: 2.0, type: 'City' },
-  { id: 2, name: 'Makati City', rate: 2.0, type: 'City' },
-  { id: 3, name: 'Cebu City', rate: 2.0, type: 'City' },
-  { id: 4, name: 'Davao City', rate: 2.0, type: 'City' },
-  { id: 5, name: 'Cavite (Province)', rate: 1.0, type: 'Province' },
-  { id: 6, name: 'Laguna (Province)', rate: 1.0, type: 'Province' },
-];
-
-const PROPERTY_KINDS = [
-  { id: 'land', name: 'Land' },
-  { id: 'building', name: 'Building' },
-  { id: 'machinery', name: 'Machinery' },
-  { id: 'others', name: 'Others' },
-];
-
-const PROPERTY_TYPES = [
-  { id: 'res', name: 'Residential' },
-  { id: 'com', name: 'Commercial' },
-  { id: 'ind', name: 'Industrial' },
-  { id: 'agr', name: 'Agricultural' },
-];
+import HowItWorks from './components/HowItWorks';
+import LGURates from './components/LGURates';
+import Blog from './components/Blog';
+import { LOCATIONS, PROPERTY_KINDS, PROPERTY_TYPES } from './constants';
+import { getAssessmentLevel } from './utils/taxCalculations';
+import { generatePDF as downloadPDF } from './utils/pdfGenerator';
 
 export default function App() {
   const [marketValue, setMarketValue] = useState<string>('');
-  const [locationId, setLocationId] = useState<number>(1);
+  const [locationId, setLocationId] = useState<number>(6);
   const [propertyKind, setPropertyKind] = useState<string>('land');
   const [propertyType, setPropertyType] = useState<string>('res');
   const [paymentTiming, setPaymentTiming] = useState<'early' | 'on-time' | 'late'>('on-time');
@@ -490,55 +65,6 @@ export default function App() {
     }, 8000);
     return () => clearInterval(interval);
   }, []);
-
-  // --- Advanced Assessment Level Logic ---
-  const getAssessmentLevel = (kind: string, type: string, value: number): number => {
-    if (kind === 'land') {
-      if (type === 'res') return 20;
-      if (type === 'agr') return 40;
-      return 50; // Commercial/Industrial
-    }
-
-    if (kind === 'machinery') {
-      if (type === 'res') return 40;
-      if (type === 'agr') return 40;
-      return 80; // Commercial/Industrial
-    }
-
-    if (kind === 'building') {
-      if (type === 'res') {
-        if (value <= 175000) return 0;
-        if (value <= 300000) return 10;
-        if (value <= 500000) return 20;
-        if (value <= 750000) return 25;
-        if (value <= 1000000) return 30;
-        if (value <= 2000000) return 35;
-        if (value <= 5000000) return 40;
-        if (value <= 10000000) return 50;
-        return 60;
-      }
-      if (type === 'com' || type === 'ind') {
-        if (value <= 300000) return 25;
-        if (value <= 500000) return 30;
-        if (value <= 750000) return 35;
-        if (value <= 1000000) return 40;
-        if (value <= 2000000) return 45;
-        if (value <= 5000000) return 50;
-        if (value <= 10000000) return 60;
-        return 70;
-      }
-      if (type === 'agr') {
-        if (value <= 175000) return 25;
-        if (value <= 300000) return 30;
-        if (value <= 500000) return 35;
-        if (value <= 750000) return 40;
-        if (value <= 1000000) return 45;
-        return 50;
-      }
-    }
-
-    return 20; // Default fallback
-  };
 
   // --- Calculation Logic ---
   const results = useMemo(() => {
@@ -581,6 +107,20 @@ export default function App() {
       style: 'currency',
       currency: 'PHP',
     }).format(num);
+  };
+
+  const handleGeneratePDF = () => {
+    if (!results) return;
+    const location = LOCATIONS.find(l => l.id === locationId);
+    downloadPDF(
+      {
+        locationName: location?.name || 'Property',
+        propertyKind,
+        propertyType,
+        marketValue
+      },
+      results
+    );
   };
 
   return (
@@ -821,8 +361,9 @@ export default function App() {
 
                             <button 
                               onClick={() => {
-                                if (!marketValue) {
-                                  setError('Please enter the market value to continue.');
+                                const val = parseFloat(marketValue.replace(/,/g, '')) || 0;
+                                if (val <= 0) {
+                                  setError('Please enter a valid market value greater than 0.');
                                   return;
                                 }
                                 setError(null);
@@ -1002,16 +543,16 @@ export default function App() {
                               </div>
                               
                               {results.discount > 0 && (
-                                <div className="flex justify-between text-sm text-green-600 font-bold">
+                                <div className="flex justify-between text-sm text-blue-600 font-bold">
                                   <span>Early Payment Discount</span>
-                                  <span>- {formatCurrency(results.discount)}</span>
+                                  <span>{formatCurrency(results.discount)}</span>
                                 </div>
                               )}
 
                               {results.penalty > 0 && (
                                 <div className="flex justify-between text-sm text-red-600 font-bold">
                                   <span>Late Payment Penalty</span>
-                                  <span>+ {formatCurrency(results.penalty)}</span>
+                                  <span>{formatCurrency(results.penalty)}</span>
                                 </div>
                               )}
 
@@ -1045,6 +586,28 @@ export default function App() {
                                 Start New Calculation
                               </button>
                             </div>
+                          </motion.div>
+                        )}
+
+                        {currentStep === 3 && !results && (
+                          <motion.div 
+                            key="step3-error"
+                            initial={{ opacity: 0, y: 20 }}
+                            animate={{ opacity: 1, y: 0 }}
+                            className="bg-red-50 p-8 rounded-2xl text-center border border-red-100"
+                          >
+                            <AlertCircle className="w-12 h-12 text-red-500 mx-auto mb-4" />
+                            <h3 className="text-xl font-bold text-red-900 mb-2">Calculation Error</h3>
+                            <p className="text-red-600 mb-6">We couldn't calculate your tax. Please ensure the market value is greater than zero.</p>
+                            <button 
+                              onClick={() => {
+                                setCurrentStep(1);
+                                setError('Please enter a valid market value.');
+                              }}
+                              className="bg-red-600 text-white px-8 py-3 rounded-xl font-bold hover:bg-red-700 transition-all"
+                            >
+                              Go Back to Step 1
+                            </button>
                           </motion.div>
                         )}
                       </AnimatePresence>
@@ -1140,11 +703,7 @@ export default function App() {
                 <button 
                   className="w-full bg-blue-600 text-white py-4 rounded-2xl font-bold hover:bg-blue-700 transition-all shadow-lg shadow-blue-200"
                   onClick={() => {
-                    if (email) {
-                      alert(`Report sent to ${email}!`);
-                    } else {
-                      alert('Downloading report directly...');
-                    }
+                    handleGeneratePDF();
                     setIsModalOpen(false);
                   }}
                 >
