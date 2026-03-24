@@ -2,16 +2,21 @@
     <div class="space-y-6">
         <!-- Market Value -->
         <div>
-            <label class="block text-sm font-bold text-slate-700 mb-2 uppercase tracking-wide">Fair Market Value (PHP)</label>
+            <label class="block text-sm font-bold text-slate-700 mb-2 uppercase tracking-wide">Fair Market Value (PHP) <span class="text-red-500">*</span></label>
             <div class="relative">
                 <span class="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 font-bold">₱</span>
                 <input 
                     type="number" 
                     x-model="marketValue" 
-                    class="w-full pl-10 pr-4 py-4 bg-slate-50 border-2 border-slate-100 rounded-2xl focus:border-blue-500 outline-none text-xl font-bold"
+                    @input="error = null"
+                    :class="error ? 'border-red-500 bg-red-50/30' : 'border-slate-100'"
+                    class="w-full pl-10 pr-4 py-4 bg-slate-50 border-2 rounded-2xl focus:border-blue-500 outline-none text-xl font-bold"
                     placeholder="5,000,000"
                 >
             </div>
+            <template x-if="error">
+                <p class="text-red-500 text-[10px] font-bold mt-1 uppercase tracking-wider" x-text="error"></p>
+            </template>
         </div>
 
         <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -149,7 +154,7 @@
                 </div>
             </div>
 
-            <button @click="openLeadModal()" class="w-full mt-8 bg-blue-600 text-white py-4 rounded-2xl font-bold hover:bg-blue-700 transition-all shadow-lg shadow-blue-200">
+            <button @click="if(!marketValue) { error = 'Please enter the market value to calculate.'; return; } error = null; openLeadModal()" class="w-full mt-8 bg-blue-600 text-white py-4 rounded-2xl font-bold hover:bg-blue-700 transition-all shadow-lg shadow-blue-200">
                 Download Official Breakdown PDF
             </button>
         </div>
@@ -159,7 +164,8 @@
 <script>
 function rptCalculator() {
     return {
-        marketValue: 0,
+        marketValue: '',
+        error: null,
         locationId: 1,
         propertyKind: 'land',
         propertyType: 'res',
@@ -264,7 +270,8 @@ function rptCalculator() {
             return '₱' + Number(val).toLocaleString();
         },
         openLeadModal() {
-            // Logic to open lead capture modal
+            // In production, this would trigger a direct download or a non-restrictive modal
+            alert('Downloading your detailed RPT breakdown PDF directly. No email required!');
         }
     }
 }

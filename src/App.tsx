@@ -54,6 +54,7 @@ export default function App() {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [email, setEmail] = useState('');
   const [idleMessage, setIdleMessage] = useState('Ready to crunch some numbers?');
+  const [error, setError] = useState<string | null>(null);
 
   const IDLE_MESSAGES = [
     "Ready to crunch some numbers?",
@@ -256,21 +257,33 @@ export default function App() {
                 {/* Market Value Input */}
                 <div>
                   <label className="block text-sm font-bold text-slate-700 mb-2 uppercase tracking-wide">
-                    Fair Market Value (PHP)
+                    Fair Market Value (PHP) <span className="text-red-500">*</span>
                   </label>
                   <div className="relative">
                     <span className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 font-bold">₱</span>
                     <input 
                       type="text"
                       placeholder="e.g. 5,000,000"
-                      className="w-full pl-10 pr-4 py-4 bg-slate-50 border-2 border-slate-100 rounded-2xl focus:border-blue-500 focus:ring-0 transition-all text-xl font-bold text-slate-800"
+                      className={`w-full pl-10 pr-4 py-4 bg-slate-50 border-2 rounded-2xl focus:border-blue-500 focus:ring-0 transition-all text-xl font-bold text-slate-800 ${
+                        error ? 'border-red-500 bg-red-50/30' : 'border-slate-100'
+                      }`}
                       value={marketValue}
                       onChange={(e) => {
                         const val = e.target.value.replace(/[^0-9]/g, '');
                         setMarketValue(val.replace(/\B(?=(\d{3})+(?!\d))/g, ","));
+                        if (val) setError(null);
                       }}
                     />
                   </div>
+                  {error && (
+                    <motion.p 
+                      initial={{ opacity: 0, y: -5 }} 
+                      animate={{ opacity: 1, y: 0 }} 
+                      className="text-red-500 text-[10px] font-bold mt-1 uppercase tracking-wider"
+                    >
+                      {error}
+                    </motion.p>
+                  )}
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
@@ -434,7 +447,14 @@ export default function App() {
                 </div>
 
                 <button 
-                  onClick={() => setShowResults(true)}
+                  onClick={() => {
+                    if (!marketValue) {
+                      setError('Please enter the market value to calculate.');
+                      return;
+                    }
+                    setError(null);
+                    setShowResults(true);
+                  }}
                   className="w-full bg-blue-600 text-white py-5 rounded-2xl font-bold text-lg hover:bg-blue-700 hover:shadow-lg hover:shadow-blue-200 transition-all flex items-center justify-center gap-2 group"
                 >
                   Calculate Now
@@ -573,7 +593,7 @@ export default function App() {
                   <FileText className="text-blue-600 w-8 h-8" />
                 </div>
                 <h3 className="text-2xl font-bold text-slate-900 mb-2">Get Your Full Report</h3>
-                <p className="text-slate-500 text-sm">We'll send a detailed PDF breakdown of your property tax calculation to your email.</p>
+                <p className="text-slate-500 text-sm">We'll send a detailed PDF breakdown of your property tax calculation to your email. (Optional)</p>
               </div>
 
               <div className="space-y-4">
@@ -587,11 +607,21 @@ export default function App() {
                 <button 
                   className="w-full bg-blue-600 text-white py-4 rounded-2xl font-bold hover:bg-blue-700 transition-all shadow-lg shadow-blue-200"
                   onClick={() => {
-                    alert('Lead captured! (In production, this sends to Laravel /api/leads)');
+                    if (email) {
+                      alert(`Report sent to ${email}!`);
+                    } else {
+                      alert('Downloading report directly...');
+                    }
                     setIsModalOpen(false);
                   }}
                 >
-                  Send My Report
+                  {email ? 'Send My Report' : 'Download Directly'}
+                </button>
+                <button 
+                  onClick={() => setIsModalOpen(false)}
+                  className="w-full text-slate-400 text-xs font-bold uppercase tracking-widest hover:text-slate-600 transition-colors"
+                >
+                  Maybe Later
                 </button>
                 <p className="text-[10px] text-center text-slate-400 uppercase tracking-widest font-bold">
                   No Spam. Just Value.
