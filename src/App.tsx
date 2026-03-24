@@ -44,6 +44,9 @@ export default function App() {
   const [locationId, setLocationId] = useState<number>(1);
   const [propertyKind, setPropertyKind] = useState<string>('land');
   const [propertyType, setPropertyType] = useState<string>('res');
+  const [paymentTiming, setPaymentTiming] = useState<'early' | 'on-time' | 'late'>('on-time');
+  const [discountRate, setDiscountRate] = useState<number>(10);
+  const [monthsDelayed, setMonthsDelayed] = useState<number>(0);
   const [showResults, setShowResults] = useState(false);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [email, setEmail] = useState('');
@@ -108,17 +111,25 @@ export default function App() {
     const assessedValue = value * (level / 100);
     const basicTax = assessedValue * (location.rate / 100);
     const sefTax = assessedValue * 0.01; 
-    const totalTax = basicTax + sefTax;
+    const subTotal = basicTax + sefTax;
+
+    const discount = paymentTiming === 'early' ? subTotal * (discountRate / 100) : 0;
+    const penaltyRate = paymentTiming === 'late' ? Math.min(monthsDelayed * 2, 72) : 0;
+    const penalty = subTotal * (penaltyRate / 100);
+    const totalTax = subTotal - discount + penalty;
 
     return {
       level,
       assessedValue,
       basicTax,
       sefTax,
+      subTotal,
+      discount,
+      penalty,
       totalTax,
       monthly: totalTax / 12
     };
-  }, [marketValue, locationId, propertyKind, propertyType]);
+  }, [marketValue, locationId, propertyKind, propertyType, paymentTiming, discountRate, monthsDelayed]);
 
   const formatCurrency = (num: number) => {
     return new Intl.NumberFormat('en-PH', {
@@ -281,6 +292,55 @@ export default function App() {
                   </div>
                 </div>
 
+                {/* Payment Timing */}
+                <div className="bg-slate-50 p-6 rounded-2xl border-2 border-slate-100">
+                  <label className="block text-sm font-bold text-slate-700 mb-4 uppercase tracking-wide">
+                    Payment Timing
+                  </label>
+                  <div className="grid grid-cols-3 gap-3">
+                    {(['early', 'on-time', 'late'] as const).map((timing) => (
+                      <button 
+                        key={timing}
+                        onClick={() => setPaymentTiming(timing)}
+                        className={`py-3 px-2 rounded-xl border-2 font-bold text-xs transition-all uppercase ${
+                          paymentTiming === timing 
+                            ? (timing === 'early' ? 'bg-green-600 text-white border-green-600' : 
+                               timing === 'late' ? 'bg-red-600 text-white border-red-600' : 
+                               'bg-blue-600 text-white border-blue-600')
+                            : 'bg-white text-slate-600 border-slate-200 hover:border-slate-300'
+                        }`}
+                      >
+                        {timing.replace('-', ' ')}
+                      </button>
+                    ))}
+                  </div>
+
+                  {paymentTiming === 'early' && (
+                    <motion.div initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }} className="mt-4">
+                      <label className="block text-xs font-bold text-slate-500 mb-1 uppercase">Discount Rate (%)</label>
+                      <input 
+                        type="number" 
+                        className="w-full px-4 py-2 bg-white border-2 border-slate-200 rounded-xl outline-none font-bold text-slate-700 focus:border-green-500 transition-all"
+                        value={discountRate}
+                        onChange={(e) => setDiscountRate(Number(e.target.value))}
+                      />
+                    </motion.div>
+                  )}
+
+                  {paymentTiming === 'late' && (
+                    <motion.div initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }} className="mt-4">
+                      <label className="block text-xs font-bold text-slate-500 mb-1 uppercase">Months Delayed</label>
+                      <input 
+                        type="number" 
+                        className="w-full px-4 py-2 bg-white border-2 border-slate-200 rounded-xl outline-none font-bold text-slate-700 focus:border-red-500 transition-all"
+                        value={monthsDelayed}
+                        onChange={(e) => setMonthsDelayed(Number(e.target.value))}
+                      />
+                      <p className="text-[10px] text-slate-400 mt-1 font-medium italic">*2% penalty per month (max 72%)</p>
+                    </motion.div>
+                  )}
+                </div>
+
                 <button 
                   onClick={() => setShowResults(true)}
                   className="w-full bg-blue-600 text-white py-5 rounded-2xl font-bold text-lg hover:bg-blue-700 hover:shadow-lg hover:shadow-blue-200 transition-all flex items-center justify-center gap-2 group"
@@ -302,27 +362,40 @@ export default function App() {
                     animate={{ height: 'auto', opacity: 1 }}
                     className="mt-10 pt-10 border-t border-dashed border-slate-200"
                   >
-                    <div className="bg-blue-50 rounded-2xl p-6 mb-6">
-                      <span className="block text-center text-blue-600 text-sm font-bold uppercase tracking-widest mb-1">Estimated Annual Tax</span>
-                      <span className="block text-center text-4xl font-black text-slate-900">{formatCurrency(results.totalTax)}</span>
+                    <div className="bg-slate-900 rounded-2xl p-6 mb-6 shadow-xl shadow-slate-200">
+                      <span className="block text-center text-slate-400 text-sm font-bold uppercase tracking-widest mb-1">Net Tax Payable</span>
+                      <span className="block text-center text-4xl font-black text-white">{formatCurrency(results.totalTax)}</span>
                     </div>
 
                     <div className="space-y-3 mb-8">
                       <div className="flex justify-between text-sm">
-                        <span className="text-slate-500">Assessment Level</span>
-                        <span className="font-bold text-slate-700">{results.level}%</span>
+                        <span className="text-slate-500 font-medium">Sub-total (Basic + SEF)</span>
+                        <span className="font-bold text-slate-700">{formatCurrency(results.subTotal)}</span>
                       </div>
-                      <div className="flex justify-between text-sm">
-                        <span className="text-slate-500">Assessed Value</span>
-                        <span className="font-bold text-slate-700">{formatCurrency(results.assessedValue)}</span>
-                      </div>
-                      <div className="flex justify-between text-sm">
-                        <span className="text-slate-500">Basic RPT ({LOCATIONS.find(l => l.id === locationId)?.rate}%)</span>
-                        <span className="font-bold text-slate-700">{formatCurrency(results.basicTax)}</span>
-                      </div>
-                      <div className="flex justify-between text-sm">
-                        <span className="text-slate-500">SEF (1%)</span>
-                        <span className="font-bold text-slate-700">{formatCurrency(results.sefTax)}</span>
+                      
+                      {results.discount > 0 && (
+                        <div className="flex justify-between text-sm text-green-600 font-bold">
+                          <span>Early Payment Discount</span>
+                          <span>- {formatCurrency(results.discount)}</span>
+                        </div>
+                      )}
+
+                      {results.penalty > 0 && (
+                        <div className="flex justify-between text-sm text-red-600 font-bold">
+                          <span>Late Payment Penalty</span>
+                          <span>+ {formatCurrency(results.penalty)}</span>
+                        </div>
+                      )}
+
+                      <div className="pt-4 border-t border-slate-100 grid grid-cols-2 gap-4">
+                        <div className="text-[10px] text-slate-400 uppercase tracking-wider">
+                          <span className="block font-bold text-slate-500">Assessment Level</span>
+                          {results.level}%
+                        </div>
+                        <div className="text-[10px] text-slate-400 uppercase tracking-wider text-right">
+                          <span className="block font-bold text-slate-500">Assessed Value</span>
+                          {formatCurrency(results.assessedValue)}
+                        </div>
                       </div>
                     </div>
 
@@ -436,7 +509,7 @@ export default function App() {
         <div className="max-w-7xl mx-auto px-4 text-center">
           <div className="flex items-center justify-center gap-2 mb-6">
             <Calculator className="text-blue-500 w-6 h-6" />
-            <span className="font-bold text-xl text-white">HYC-TaxCalcPH</span>
+            <span className="font-bold text-xl text-white">TaxCalcPH</span>
           </div>
           <p className="text-sm mb-8">The Philippines' #1 Real Property Tax Resource.</p>
           <div className="flex justify-center gap-6 text-xs uppercase tracking-widest font-bold mb-8">
@@ -445,7 +518,6 @@ export default function App() {
             <a href="#" className="hover:text-white transition-colors">Contact</a>
           </div>
           <p className="text-[10px] opacity-50">© 2024 TaxCalcPH. All rights reserved. Not affiliated with any government agency.</p>
-          <p className="text-[10px] opacity-50">Developed by Horhe</p>
         </div>
       </footer>
     </div>

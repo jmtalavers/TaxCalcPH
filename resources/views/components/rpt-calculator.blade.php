@@ -46,30 +46,69 @@
             </select>
         </div>
 
+        <!-- Payment Timing -->
+        <div class="bg-slate-50 p-6 rounded-2xl border-2 border-slate-100">
+            <label class="block text-sm font-bold text-slate-700 mb-4 uppercase tracking-wide">Payment Timing</label>
+            <div class="grid grid-cols-3 gap-3">
+                <button 
+                    @click="paymentTiming = 'early'" 
+                    :class="paymentTiming === 'early' ? 'bg-green-600 text-white border-green-600' : 'bg-white text-slate-600 border-slate-200'"
+                    class="py-3 px-2 rounded-xl border-2 font-bold text-xs transition-all uppercase"
+                >Early</button>
+                <button 
+                    @click="paymentTiming = 'on-time'" 
+                    :class="paymentTiming === 'on-time' ? 'bg-blue-600 text-white border-blue-600' : 'bg-white text-slate-600 border-slate-200'"
+                    class="py-3 px-2 rounded-xl border-2 font-bold text-xs transition-all uppercase"
+                >On-Time</button>
+                <button 
+                    @click="paymentTiming = 'late'" 
+                    :class="paymentTiming === 'late' ? 'bg-red-600 text-white border-red-600' : 'bg-white text-slate-600 border-slate-200'"
+                    class="py-3 px-2 rounded-xl border-2 font-bold text-xs transition-all uppercase"
+                >Late</button>
+            </div>
+
+            <!-- Discount Input (Visible if Early) -->
+            <div x-show="paymentTiming === 'early'" x-transition class="mt-4">
+                <label class="block text-xs font-bold text-slate-500 mb-1 uppercase">Discount Rate (%)</label>
+                <input type="number" x-model="discountRate" class="w-full px-4 py-2 bg-white border-2 border-slate-200 rounded-xl outline-none font-bold">
+            </div>
+
+            <!-- Penalty Input (Visible if Late) -->
+            <div x-show="paymentTiming === 'late'" x-transition class="mt-4">
+                <label class="block text-xs font-bold text-slate-500 mb-1 uppercase">Months Delayed</label>
+                <input type="number" x-model="monthsDelayed" class="w-full px-4 py-2 bg-white border-2 border-slate-200 rounded-xl outline-none font-bold">
+                <p class="text-[10px] text-slate-400 mt-1 font-medium italic">*2% penalty per month (max 72%)</p>
+            </div>
+        </div>
+
         <!-- Results -->
         <div x-show="totalTax > 0" x-transition class="mt-8 pt-8 border-t border-dashed border-slate-200">
-            <div class="bg-blue-50 rounded-2xl p-6 text-center">
-                <span class="text-blue-600 text-sm font-bold uppercase tracking-widest">Estimated Annual Tax</span>
-                <div class="text-4xl font-black text-slate-900 mt-1" x-text="formatCurrency(totalTax)"></div>
+            <div class="bg-slate-900 rounded-2xl p-6 text-center shadow-lg">
+                <span class="text-slate-400 text-sm font-bold uppercase tracking-widest">Net Tax Payable</span>
+                <div class="text-4xl font-black text-white mt-1" x-text="formatCurrency(totalTax)"></div>
             </div>
             
             <div class="mt-6 space-y-3">
                 <div class="flex justify-between text-sm">
-                    <span class="text-slate-500">Assessment Level</span>
-                    <span class="font-bold text-slate-700" x-text="assessmentLevel + '%'"></span>
+                    <span class="text-slate-500">Sub-total (Basic + SEF)</span>
+                    <span class="font-bold text-slate-700" x-text="formatCurrency(subTotal)"></span>
                 </div>
-                <div class="flex justify-between text-sm">
-                    <span class="text-slate-500">Assessed Value</span>
-                    <span class="font-bold text-slate-700" x-text="formatCurrency(assessedValue)"></span>
+                <div x-show="discount > 0" class="flex justify-between text-sm text-green-600 font-bold">
+                    <span>Discount</span>
+                    <span x-text="'- ' + formatCurrency(discount)"></span>
                 </div>
-                <div class="flex justify-between text-sm">
-                    <span class="text-slate-500">Basic RPT</span>
-                    <span class="font-bold text-slate-700" x-text="formatCurrency(basicTax)"></span>
+                <div x-show="penalty > 0" class="flex justify-between text-sm text-red-600 font-bold">
+                    <span>Penalty</span>
+                    <span x-text="'+ ' + formatCurrency(penalty)"></span>
+                </div>
+                <div class="pt-3 border-t border-slate-100 flex justify-between text-xs">
+                    <span class="text-slate-400 italic">Assessment Level: <span x-text="assessmentLevel + '%'"></span></span>
+                    <span class="text-slate-400 italic">Assessed Value: <span x-text="formatCurrency(assessedValue)"></span></span>
                 </div>
             </div>
 
-            <button @click="openLeadModal()" class="w-full mt-8 bg-slate-900 text-white py-4 rounded-2xl font-bold hover:bg-blue-600 transition-all">
-                Download Full Breakdown PDF
+            <button @click="openLeadModal()" class="w-full mt-8 bg-blue-600 text-white py-4 rounded-2xl font-bold hover:bg-blue-700 transition-all shadow-lg shadow-blue-200">
+                Download Official Breakdown PDF
             </button>
         </div>
     </div>
@@ -82,6 +121,9 @@ function rptCalculator() {
         locationId: 1,
         propertyKind: 'land',
         propertyType: 'res',
+        paymentTiming: 'on-time',
+        discountRate: 10,
+        monthsDelayed: 0,
         locations: [
             { id: 1, name: 'Quezon City', rate: 2.0 },
             { id: 2, name: 'Makati City', rate: 2.0 },
@@ -156,8 +198,20 @@ function rptCalculator() {
             const rate = this.locations.find(l => l.id == this.locationId).rate;
             return this.assessedValue * (rate / 100);
         },
-        get totalTax() {
+        get subTotal() {
             return this.basicTax + (this.assessedValue * 0.01);
+        },
+        get discount() {
+            if (this.paymentTiming !== 'early') return 0;
+            return this.subTotal * (this.discountRate / 100);
+        },
+        get penalty() {
+            if (this.paymentTiming !== 'late') return 0;
+            const penaltyRate = Math.min(this.monthsDelayed * 2, 72);
+            return this.subTotal * (penaltyRate / 100);
+        },
+        get totalTax() {
+            return this.subTotal - this.discount + this.penalty;
         },
         formatCurrency(val) {
             return '₱' + Number(val).toLocaleString();

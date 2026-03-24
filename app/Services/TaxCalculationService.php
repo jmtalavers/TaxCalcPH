@@ -7,13 +7,28 @@ class TaxCalculationService
     /**
      * Calculate Real Property Tax based on PH rules.
      */
-    public function calculate(float $marketValue, string $kind, string $type, float $taxRate, float $sefRate = 1.0): array
-    {
+    public function calculate(
+        float $marketValue, 
+        string $kind, 
+        string $type, 
+        float $taxRate, 
+        float $sefRate = 1.0,
+        float $discountRate = 0,
+        int $monthsDelayed = 0
+    ): array {
         $assessmentLevel = $this->getAssessmentLevel($kind, $type, $marketValue);
         $assessedValue = $marketValue * ($assessmentLevel / 100);
         $basicTax = $assessedValue * ($taxRate / 100);
         $sefTax = $assessedValue * ($sefRate / 100);
-        $totalTax = $basicTax + $sefTax;
+        $subTotal = $basicTax + $sefTax;
+
+        $discount = $subTotal * ($discountRate / 100);
+        
+        // Penalty is 2% per month, max 72% (36 months)
+        $penaltyRate = min($monthsDelayed * 2, 72);
+        $penalty = $subTotal * ($penaltyRate / 100);
+
+        $totalTax = $subTotal - $discount + $penalty;
 
         return [
             'market_value' => $marketValue,
@@ -21,6 +36,9 @@ class TaxCalculationService
             'assessed_value' => $assessedValue,
             'basic_tax' => $basicTax,
             'sef_tax' => $sefTax,
+            'sub_total' => $subTotal,
+            'discount' => $discount,
+            'penalty' => $penalty,
             'total_tax' => $totalTax,
             'monthly' => $totalTax / 12,
         ];
