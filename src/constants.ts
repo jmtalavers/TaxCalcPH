@@ -6,8 +6,10 @@ export const PROPERTY_KINDS = [
 ];
 
 export const PROPERTY_TYPES = [
-  { id: 'res', name: 'Residential' },
-  { id: 'com', name: 'Commercial' },
-  { id: 'ind', name: 'Industrial' },
-  { id: 'agr', name: 'Agricultural' },
+  { id: 'R', name: 'Residential' },
+  { id: 'A', name: 'Agricultural' },
+  { id: 'C', name: 'Commercial' },
+  { id: 'I', name: 'Industrial' },
+  { id: 'M', name: 'Mineral' },
+  { id: 'S', name: 'Special' },
 ];

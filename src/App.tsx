@@ -38,7 +38,7 @@ export default function App() {
   const [locations, setLocations] = useState<Location[]>([]);
   const [loadingLocations, setLoadingLocations] = useState(true);
   const [propertyKind, setPropertyKind] = useState<string>('land');
-  const [propertyType, setPropertyType] = useState<string>('res');
+  const [propertyType, setPropertyType] = useState<string>('R');
   const [paymentTiming, setPaymentTiming] = useState<'early' | 'on-time' | 'late'>('on-time');
   const [paymentType, setPaymentType] = useState<'annual' | 'quarterly'>('annual');
   const [startQuarter, setStartQuarter] = useState<number>(1);

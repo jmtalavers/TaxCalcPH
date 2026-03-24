@@ -1,5 +1,6 @@
 import { jsPDF } from 'jspdf';
 import autoTable from 'jspdf-autotable';
+import { PROPERTY_TYPES } from '../constants';
 
 interface PropertyDetails {
   locationName: string;
@@ -29,6 +30,8 @@ export const generatePDF = (details: PropertyDetails, results: TaxResults) => {
     }).format(num);
   };
 
+  const propertyTypeName = PROPERTY_TYPES.find(t => t.id === details.propertyType)?.name || details.propertyType;
+
   // Header
   doc.setFontSize(22);
   doc.setTextColor(30, 41, 59); // slate-800
@@ -49,7 +52,7 @@ export const generatePDF = (details: PropertyDetails, results: TaxResults) => {
     body: [
       ['Location', details.locationName],
       ['Property Kind', details.propertyKind.toUpperCase()],
-      ['Classification', details.propertyType.toUpperCase()],
+      ['Classification', propertyTypeName.toUpperCase()],
       ['Fair Market Value', formatCurrency(parseFloat(details.marketValue.replace(/,/g, '')))],
     ],
     theme: 'striped',

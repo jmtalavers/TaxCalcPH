@@ -239,7 +239,7 @@ function rptCalculator() {
         error: null,
         locationId: 1,
         propertyKind: 'land',
-        propertyType: 'res',
+        propertyType: 'R',
         paymentType: 'annual',
         startQuarter: 1,
         endQuarter: 4,
@@ -258,10 +258,12 @@ function rptCalculator() {
             { id: 'others', name: 'Others' }
         ],
         propertyTypes: [
-            { id: 'res', name: 'Residential' },
-            { id: 'com', name: 'Commercial' },
-            { id: 'ind', name: 'Industrial' },
-            { id: 'agr', name: 'Agricultural' }
+            { id: 'R', name: 'Residential' },
+            { id: 'A', name: 'Agricultural' },
+            { id: 'C', name: 'Commercial' },
+            { id: 'I', name: 'Industrial' },
+            { id: 'M', name: 'Mineral' },
+            { id: 'S', name: 'Special' }
         ],
         nextStep() {
             if (!this.marketValue) {
@@ -280,19 +282,22 @@ function rptCalculator() {
             const value = this.marketValue;
 
             if (kind === 'land') {
-                if (type === 'res') return 20;
-                if (type === 'agr') return 40;
-                return 50;
+                if (type === 'R') return 20;
+                if (type === 'A') return 40;
+                if (type === 'C' || type === 'I' || type === 'M') return 50;
+                if (type === 'S') return 10;
+                return 20;
             }
 
             if (kind === 'machinery') {
-                if (type === 'res') return 40;
-                if (type === 'agr') return 40;
+                if (type === 'R') return 40;
+                if (type === 'A') return 40;
+                if (type === 'S') return 10;
                 return 80;
             }
 
             if (kind === 'building') {
-                if (type === 'res') {
+                if (type === 'R') {
                     if (value <= 175000) return 0;
                     if (value <= 300000) return 10;
                     if (value <= 500000) return 20;
@@ -303,7 +308,7 @@ function rptCalculator() {
                     if (value <= 10000000) return 50;
                     return 60;
                 }
-                if (type === 'com' || type === 'ind') {
+                if (type === 'C' || type === 'I' || type === 'M') {
                     if (value <= 300000) return 25;
                     if (value <= 500000) return 30;
                     if (value <= 750000) return 35;
@@ -313,7 +318,7 @@ function rptCalculator() {
                     if (value <= 10000000) return 60;
                     return 70;
                 }
-                if (type === 'agr') {
+                if (type === 'A') {
                     if (value <= 175000) return 25;
                     if (value <= 300000) return 30;
                     if (value <= 500000) return 35;
@@ -321,6 +326,7 @@ function rptCalculator() {
                     if (value <= 1000000) return 45;
                     return 50;
                 }
+                if (type === 'S') return 10;
             }
             return 20;
         },

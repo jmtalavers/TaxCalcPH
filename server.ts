@@ -7,6 +7,8 @@ import { fileURLToPath } from 'url';
 import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
 import { createServer as createViteServer } from 'vite';
+import multer from 'multer';
+import fs from 'fs';
 
 dotenv.config();
 
@@ -19,6 +21,37 @@ const JWT_SECRET = process.env.JWT_SECRET || 'your-secret-key';
 
 app.use(cors());
 app.use(express.json());
+
+// Ensure uploads directory exists
+const uploadsDir = path.join(process.cwd(), 'public/uploads');
+if (!fs.existsSync(uploadsDir)) {
+  fs.mkdirSync(uploadsDir, { recursive: true });
+}
+
+// Multer configuration
+const storage = multer.diskStorage({
+  destination: (req, file, cb) => {
+    cb(null, 'public/uploads');
+  },
+  filename: (req, file, cb) => {
+    const uniqueSuffix = Date.now() + '-' + Math.round(Math.random() * 1E9);
+    cb(null, uniqueSuffix + path.extname(file.originalname));
+  }
+});
+
+const upload = multer({ storage: storage });
+
+// Serve uploaded files
+app.use('/uploads', express.static(path.join(process.cwd(), 'public/uploads')));
+
+// Upload endpoint
+app.post('/api/upload', upload.single('image'), (req, res) => {
+  if (!req.file) {
+    return res.status(400).json({ message: 'No file uploaded' });
+  }
+  const filePath = `/uploads/${req.file.filename}`;
+  res.json({ url: filePath });
+});
 
 // MySQL Connection Pool
 let pool: any = null;
@@ -59,8 +92,8 @@ const mockData = {
     { id: 1, type: 'Residential', basic: '1%', sef: '1%', total: '2%', examples: 'Houses, Condos' }
   ],
   locations: [
-    { id: 1, name: 'Manila', rate: 2.0, type: 'City', assessmentLevels: { land: { res: 20, comm: 50 }, building: { res: 20, comm: 50 } } },
-    { id: 2, name: 'Quezon City', rate: 2.0, type: 'City', assessmentLevels: { land: { res: 20, comm: 50 }, building: { res: 20, comm: 50 } } }
+    { id: 1, name: 'Manila', rate: 2.0, type: 'City', assessmentLevels: { land: { R: 20, C: 50 }, building: { R: 20, C: 50 } } },
+    { id: 2, name: 'Quezon City', rate: 2.0, type: 'City', assessmentLevels: { land: { R: 20, C: 50 }, building: { R: 20, C: 50 } } }
   ]
 };
 
@@ -68,6 +101,17 @@ const mockData = {
 
 app.post('/api/auth/login', async (req, res) => {
   const { email, password } = req.body;
+  
+  // Server-side validation
+  if (!email || !password) {
+    return res.status(400).json({ message: 'Email and password are required' });
+  }
+
+  const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+  if (!emailRegex.test(email)) {
+    return res.status(400).json({ message: 'Invalid email format' });
+  }
+
   try {
     let user;
     if (useMockDb) {

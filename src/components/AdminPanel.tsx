@@ -16,7 +16,9 @@ import {
   MapPin,
   Users,
   UserPlus,
-  Shield
+  Shield,
+  Upload,
+  Loader2
 } from 'lucide-react';
 import { PROPERTY_KINDS, PROPERTY_TYPES } from '../constants';
 import { api } from '../services/api';
@@ -79,6 +81,8 @@ const AdminPanel = () => {
   const [editingBuildingRanges, setEditingBuildingRanges] = useState<{ kind: string, type: string } | null>(null);
   const [confirmDelete, setConfirmDelete] = useState<{ id: string, type: 'post' | 'rate' | 'location' | 'user' } | null>(null);
   const [isAdding, setIsAdding] = useState(false);
+  const [isUploading, setIsUploading] = useState(false);
+  const [isLoading, setIsLoading] = useState(false);
   const [message, setMessage] = useState<{ type: 'success' | 'error', text: string } | null>(null);
   const [loginEmail, setLoginEmail] = useState('');
   const [loginPassword, setLoginPassword] = useState('');
@@ -117,6 +121,25 @@ const AdminPanel = () => {
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
+    
+    // Basic validation
+    if (!loginEmail || !loginPassword) {
+      showMessage('error', 'Please enter both email and password');
+      return;
+    }
+
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!emailRegex.test(loginEmail)) {
+      showMessage('error', 'Please enter a valid email address');
+      return;
+    }
+
+    if (loginPassword.length < 6) {
+      showMessage('error', 'Password must be at least 6 characters');
+      return;
+    }
+
+    setIsLoading(true);
     try {
       const { token, user: userData } = await api.login({ email: loginEmail, password: loginPassword });
       localStorage.setItem('token', token);
@@ -126,6 +149,8 @@ const AdminPanel = () => {
       showMessage('success', 'Logged in successfully');
     } catch (error: any) {
       showMessage('error', error.message || 'Login failed');
+    } finally {
+      setIsLoading(false);
     }
   };
 
@@ -161,6 +186,32 @@ const AdminPanel = () => {
       setPosts(updatedPosts);
     } catch (error: any) {
       showMessage('error', error.message || 'Failed to save post');
+    }
+  };
+
+  const handleImageUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file || !editingPost) return;
+
+    const formData = new FormData();
+    formData.append('image', file);
+
+    setIsUploading(true);
+    try {
+      const response = await fetch('/api/upload', {
+        method: 'POST',
+        body: formData,
+      });
+
+      if (!response.ok) throw new Error('Upload failed');
+
+      const data = await response.json();
+      setEditingPost({ ...editingPost, image: data.url });
+      showMessage('success', 'Image uploaded successfully');
+    } catch (error) {
+      showMessage('error', 'Failed to upload image');
+    } finally {
+      setIsUploading(false);
     }
   };
 
@@ -323,9 +374,17 @@ const AdminPanel = () => {
             </div>
             <button 
               type="submit"
-              className="w-full bg-slate-900 text-white py-4 rounded-2xl font-bold hover:bg-slate-800 transition-all flex items-center justify-center gap-3 mt-4"
+              disabled={isLoading}
+              className={`w-full bg-slate-900 text-white py-4 rounded-2xl font-bold hover:bg-slate-800 transition-all flex items-center justify-center gap-3 mt-4 ${isLoading ? 'opacity-70 cursor-not-allowed' : ''}`}
             >
-              Sign In
+              {isLoading ? (
+                <>
+                  <Loader2 className="w-5 h-5 animate-spin" />
+                  Signing In...
+                </>
+              ) : (
+                'Sign In'
+              )}
             </button>
           </form>
         </div>
@@ -632,14 +691,31 @@ const AdminPanel = () => {
                 </div>
                 <div className="grid grid-cols-2 gap-6">
                   <div className="space-y-2">
-                    <label className="text-xs font-black text-slate-400 uppercase tracking-widest">Image URL</label>
-                    <input 
-                      required
-                      type="url" 
-                      value={editingPost.image}
-                      onChange={e => setEditingPost({...editingPost, image: e.target.value})}
-                      className="w-full p-4 bg-slate-50 border border-slate-100 rounded-2xl focus:border-blue-500 outline-none transition-all"
-                    />
+                    <label className="text-xs font-black text-slate-400 uppercase tracking-widest">Image URL or Upload</label>
+                    <div className="flex gap-2">
+                      <input 
+                        required
+                        type="text" 
+                        placeholder="https://..."
+                        value={editingPost.image}
+                        onChange={e => setEditingPost({...editingPost, image: e.target.value})}
+                        className="flex-1 p-4 bg-slate-50 border border-slate-100 rounded-2xl focus:border-blue-500 outline-none transition-all"
+                      />
+                      <label className="cursor-pointer bg-slate-100 p-4 rounded-2xl hover:bg-slate-200 transition-all flex items-center justify-center min-w-[56px]">
+                        {isUploading ? (
+                          <Loader2 className="w-5 h-5 text-blue-600 animate-spin" />
+                        ) : (
+                          <Upload className="w-5 h-5 text-slate-600" />
+                        )}
+                        <input 
+                          type="file" 
+                          className="hidden" 
+                          accept="image/*"
+                          onChange={handleImageUpload}
+                          disabled={isUploading}
+                        />
+                      </label>
+                    </div>
                   </div>
                   <div className="space-y-2">
                     <label className="text-xs font-black text-slate-400 uppercase tracking-widest">Date</label>
