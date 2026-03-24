@@ -349,6 +349,20 @@ const AdminPanel = () => {
           <h2 className="text-3xl font-black text-slate-900 mb-4">Admin Access</h2>
           <p className="text-slate-500 mb-8">Please sign in with your administrator account to manage the HYC-TaxCalcPH content.</p>
           
+          <AnimatePresence mode="wait">
+            {message && (
+              <motion.div 
+                initial={{ opacity: 0, y: -20 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -20 }}
+                className={`mb-8 p-4 rounded-2xl flex items-center gap-3 font-bold ${message.type === 'success' ? 'bg-green-50 text-green-600 border border-green-100' : 'bg-red-50 text-red-600 border border-red-100'}`}
+              >
+                {message.type === 'success' ? <CheckCircle2 className="w-5 h-5" /> : <AlertCircle className="w-5 h-5" />}
+                {message.text}
+              </motion.div>
+            )}
+          </AnimatePresence>
+
           <form onSubmit={handleLogin} className="space-y-4">
             <div className="space-y-2 text-left">
               <label className="text-xs font-black text-slate-400 uppercase tracking-widest">Email</label>
@@ -401,6 +415,21 @@ const AdminPanel = () => {
           </div>
           <h2 className="text-3xl font-black text-slate-900 mb-4">Access Denied</h2>
           <p className="text-slate-500 mb-8">Your account does not have administrator privileges. Please contact the system owner.</p>
+          
+          <AnimatePresence mode="wait">
+            {message && (
+              <motion.div 
+                initial={{ opacity: 0, y: -20 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -20 }}
+                className={`mb-8 p-4 rounded-2xl flex items-center gap-3 font-bold ${message.type === 'success' ? 'bg-green-50 text-green-600 border border-green-100' : 'bg-red-50 text-red-600 border border-red-100'}`}
+              >
+                {message.type === 'success' ? <CheckCircle2 className="w-5 h-5" /> : <AlertCircle className="w-5 h-5" />}
+                {message.text}
+              </motion.div>
+            )}
+          </AnimatePresence>
+
           <button 
             onClick={handleLogout}
             className="w-full bg-slate-900 text-white py-4 rounded-2xl font-bold hover:bg-slate-800 transition-all"

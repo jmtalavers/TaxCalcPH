@@ -31,7 +31,7 @@ if (!fs.existsSync(uploadsDir)) {
 // Multer configuration
 const storage = multer.diskStorage({
   destination: (req, file, cb) => {
-    cb(null, 'public/uploads');
+    cb(null, uploadsDir);
   },
   filename: (req, file, cb) => {
     const uniqueSuffix = Date.now() + '-' + Math.round(Math.random() * 1E9);
@@ -39,7 +39,7 @@ const storage = multer.diskStorage({
   }
 });
 
-const upload = multer({ storage: storage });
+const upload = (typeof multer === 'function' ? multer : (multer as any).default)({ storage: storage });
 
 // Serve uploaded files
 app.use('/uploads', express.static(path.join(process.cwd(), 'public/uploads')));
