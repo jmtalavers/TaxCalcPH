@@ -1,4 +1,22 @@
-export const getAssessmentLevel = (kind: string, type: string, value: number): number => {
+export const roundToNearestTen = (num: number): number => {
+  return Math.round(num / 10) * 10;
+};
+
+export const getAssessmentLevel = (kind: string, type: string, value: number, location?: any): number => {
+  // Check if location has custom assessment levels for this kind and type
+  const customLevels = location?.assessmentLevels?.[kind]?.[type];
+  
+  if (customLevels !== undefined) {
+    // If it's an array (for buildings), find the correct range
+    if (Array.isArray(customLevels)) {
+      const range = customLevels.find(r => value <= r.max);
+      return range ? range.level : customLevels[customLevels.length - 1].level;
+    }
+    // Otherwise it's a single number
+    return customLevels;
+  }
+
+  // Fallback to defaults
   if (kind === 'land') {
     if (type === 'res') return 20;
     if (type === 'agr') return 40;

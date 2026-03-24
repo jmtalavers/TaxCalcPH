@@ -1,26 +1,53 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { motion } from 'motion/react';
 import { 
   Info, 
   CheckCircle2, 
-  FileText 
+  FileText,
+  Loader2
 } from 'lucide-react';
+import { api } from '../services/api';
+
+interface LGURate {
+  id: string;
+  type: string;
+  basic: string;
+  sef: string;
+  total: string;
+  examples: string;
+}
 
 const LGURates = () => {
   const [search, setSearch] = useState('');
-  const rates = [
-    { type: "Metro Manila Cities", basic: "2.0%", sef: "1.0%", total: "3.0%", examples: "Quezon City, Makati, Manila" },
-    { type: "Highly Urbanized Cities", basic: "2.0%", sef: "1.0%", total: "3.0%", examples: "Cebu City, Davao City" },
-    { type: "Component Cities", basic: "2.0%", sef: "1.0%", total: "3.0%", examples: "Antipolo, Bacoor, Imus" },
-    { type: "Provinces", basic: "1.0%", sef: "1.0%", total: "2.0%", examples: "Laguna, Cavite, Bulacan" },
-    { type: "Municipalities (Metro Manila)", basic: "2.0%", sef: "1.0%", total: "3.0%", examples: "Pateros" },
-    { type: "Municipalities (Provinces)", basic: "1.0%", sef: "1.0%", total: "2.0%", examples: "Kawit, Binan, Silang" }
-  ];
+  const [rates, setRates] = useState<LGURate[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    const fetchRates = async () => {
+      try {
+        const fetchedRates = await api.getRates();
+        setRates(fetchedRates);
+      } catch (error) {
+        console.error('Failed to fetch rates:', error);
+      } finally {
+        setLoading(false);
+      }
+    };
+    fetchRates();
+  }, []);
 
   const filteredRates = rates.filter(r => 
     r.type.toLowerCase().includes(search.toLowerCase()) || 
     r.examples.toLowerCase().includes(search.toLowerCase())
   );
+
+  if (loading) {
+    return (
+      <div className="flex items-center justify-center py-20">
+        <Loader2 className="w-10 h-10 text-blue-600 animate-spin" />
+      </div>
+    );
+  }
 
   return (
     <motion.div 
@@ -57,8 +84,8 @@ const LGURates = () => {
             </tr>
           </thead>
           <tbody className="divide-y divide-slate-50">
-            {filteredRates.length > 0 ? filteredRates.map((row, i) => (
-              <tr key={i} className="hover:bg-slate-50/50 transition-colors">
+            {filteredRates.length > 0 ? filteredRates.map((row) => (
+              <tr key={row.id} className="hover:bg-slate-50/50 transition-colors">
                 <td className="px-8 py-6">
                   <span className="font-bold text-slate-700 block">{row.type}</span>
                   <span className="text-[10px] text-slate-400 uppercase font-bold tracking-tighter">{row.examples}</span>

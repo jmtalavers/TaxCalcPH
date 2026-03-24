@@ -12,19 +12,31 @@ import {
   TrendingUp,
   ChevronDown,
   Download,
-  AlertCircle
+  AlertCircle,
+  Lock
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
 import HowItWorks from './components/HowItWorks';
 import LGURates from './components/LGURates';
 import Blog from './components/Blog';
-import { LOCATIONS, PROPERTY_KINDS, PROPERTY_TYPES } from './constants';
-import { getAssessmentLevel } from './utils/taxCalculations';
+import AdminPanel from './components/AdminPanel';
+import { PROPERTY_KINDS, PROPERTY_TYPES } from './constants';
+import { getAssessmentLevel, roundToNearestTen } from './utils/taxCalculations';
 import { generatePDF as downloadPDF } from './utils/pdfGenerator';
+import { api } from './services/api';
+
+interface Location {
+  id: string;
+  name: string;
+  rate: number;
+  type: string;
+}
 
 export default function App() {
   const [marketValue, setMarketValue] = useState<string>('');
-  const [locationId, setLocationId] = useState<number>(6);
+  const [locationId, setLocationId] = useState<string>('');
+  const [locations, setLocations] = useState<Location[]>([]);
+  const [loadingLocations, setLoadingLocations] = useState(true);
   const [propertyKind, setPropertyKind] = useState<string>('land');
   const [propertyType, setPropertyType] = useState<string>('res');
   const [paymentTiming, setPaymentTiming] = useState<'early' | 'on-time' | 'late'>('on-time');
@@ -39,7 +51,7 @@ export default function App() {
   const [idleMessage, setIdleMessage] = useState('Ready to crunch some numbers?');
   const [error, setError] = useState<string | null>(null);
   const [currentStep, setCurrentStep] = useState(1);
-  const [activeTab, setActiveTab] = useState<'calculator' | 'how-it-works' | 'lgu-rates' | 'blog'>('calculator');
+  const [activeTab, setActiveTab] = useState<'calculator' | 'how-it-works' | 'lgu-rates' | 'blog' | 'admin'>('calculator');
 
   const IDLE_MESSAGES = [
     "Ready to crunch some numbers?",
@@ -59,6 +71,23 @@ export default function App() {
   ];
 
   useEffect(() => {
+    const fetchLocations = async () => {
+      try {
+        const fetched = await api.getLocations();
+        setLocations(fetched);
+        if (fetched.length > 0 && !locationId) {
+          setLocationId(fetched[0].id);
+        }
+      } catch (error) {
+        console.error('Failed to fetch locations:', error);
+      } finally {
+        setLoadingLocations(false);
+      }
+    };
+    fetchLocations();
+  }, []);
+
+  useEffect(() => {
     const interval = setInterval(() => {
       const randomMessage = IDLE_MESSAGES[Math.floor(Math.random() * IDLE_MESSAGES.length)];
       setIdleMessage(randomMessage);
@@ -69,12 +98,12 @@ export default function App() {
   // --- Calculation Logic ---
   const results = useMemo(() => {
     const value = parseFloat(marketValue.replace(/,/g, '')) || 0;
-    const location = LOCATIONS.find(l => l.id === locationId);
+    const location = locations.find(l => l.id === locationId);
     
     if (!location || value <= 0) return null;
 
-    const level = getAssessmentLevel(propertyKind, propertyType, value);
-    const assessedValue = value * (level / 100);
+    const level = getAssessmentLevel(propertyKind, propertyType, value, location);
+    const assessedValue = roundToNearestTen(value * (level / 100));
     const basicTax = assessedValue * (location.rate / 100);
     const sefTax = assessedValue * 0.01; 
     const annualSubTotal = basicTax + sefTax;
@@ -111,7 +140,7 @@ export default function App() {
 
   const handleGeneratePDF = () => {
     if (!results) return;
-    const location = LOCATIONS.find(l => l.id === locationId);
+    const location = locations.find(l => l.id === locationId);
     downloadPDF(
       {
         locationName: location?.name || 'Property',
@@ -158,6 +187,12 @@ export default function App() {
               className={`transition-colors ${activeTab === 'blog' ? 'text-blue-600 font-bold' : 'hover:text-blue-600'}`}
             >
               Blog
+            </button>
+            <button 
+              onClick={() => setActiveTab('admin')}
+              className={`transition-colors ${activeTab === 'admin' ? 'text-blue-600 font-bold' : 'hover:text-blue-600'}`}
+            >
+              Admin
             </button>
             <button className="bg-slate-900 text-white px-5 py-2 rounded-full hover:bg-blue-600 transition-all">
               Get Expert Advice
@@ -349,11 +384,16 @@ export default function App() {
                                 <select 
                                   className="w-full pl-12 pr-10 py-4 bg-slate-50 border-2 border-slate-100 rounded-2xl appearance-none focus:border-blue-500 transition-all font-semibold text-slate-700"
                                   value={locationId}
-                                  onChange={(e) => setLocationId(Number(e.target.value))}
+                                  onChange={(e) => setLocationId(e.target.value)}
+                                  disabled={loadingLocations}
                                 >
-                                  {LOCATIONS.map(loc => (
-                                    <option key={loc.id} value={loc.id}>{loc.name}</option>
-                                  ))}
+                                  {loadingLocations ? (
+                                    <option>Loading locations...</option>
+                                  ) : (
+                                    locations.map(loc => (
+                                      <option key={loc.id} value={loc.id}>{loc.name} ({loc.type})</option>
+                                    ))
+                                  )}
                                 </select>
                                 <ChevronDown className="absolute right-4 top-1/2 -translate-y-1/2 text-slate-400 w-5 h-5 pointer-events-none" />
                               </div>
@@ -664,6 +704,7 @@ export default function App() {
         {activeTab === 'how-it-works' && <HowItWorks />}
         {activeTab === 'lgu-rates' && <LGURates />}
         {activeTab === 'blog' && <Blog />}
+        {activeTab === 'admin' && <AdminPanel />}
       </main>
 
       {/* --- Lead Capture Modal --- */}
@@ -729,7 +770,7 @@ export default function App() {
         <div className="max-w-7xl mx-auto px-4 text-center">
           <div className="flex items-center justify-center gap-2 mb-6">
             <Calculator className="text-blue-500 w-6 h-6" />
-            <span className="font-bold text-xl text-white">TaxCalcPH</span>
+            <span className="font-bold text-xl text-white">HYC-TaxCalcPH</span>
           </div>
           <p className="text-sm mb-8">The Philippines' #1 Real Property Tax Resource.</p>
           <div className="flex justify-center gap-6 text-xs uppercase tracking-widest font-bold mb-8">
@@ -738,6 +779,7 @@ export default function App() {
             <a href="#" className="hover:text-white transition-colors">Contact</a>
           </div>
           <p className="text-[10px] opacity-50">© 2024 TaxCalcPH. All rights reserved. Not affiliated with any government agency.</p>
+          <p className="text-[10px] opacity-50">Developed by Horhe</p>
         </div>
       </footer>
     </div>

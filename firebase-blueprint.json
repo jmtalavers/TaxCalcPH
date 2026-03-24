@@ -1,0 +1,87 @@
+{
+  "entities": {
+    "BlogPost": {
+      "title": "Blog Post",
+      "description": "A blog post for the CMS",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "description": "The title of the post" },
+        "excerpt": { "type": "string", "description": "A short summary of the post" },
+        "content": { "type": "string", "description": "The full content of the post" },
+        "category": { "type": "string", "description": "The category of the post" },
+        "image": { "type": "string", "description": "The URL of the post's image" },
+        "date": { "type": "string", "format": "date", "description": "The publication date" },
+        "author": { "type": "string", "description": "The author of the post" },
+        "isFeatured": { "type": "boolean", "description": "Whether the post is featured" }
+      },
+      "required": ["title", "excerpt", "content", "category", "image", "date", "author"]
+    },
+    "LGURate": {
+      "title": "LGU Rate",
+      "description": "Tax rates for a specific LGU type",
+      "type": "object",
+      "properties": {
+        "type": { "type": "string", "description": "The type of LGU (e.g., City, Province)" },
+        "basic": { "type": "string", "description": "The basic tax rate (e.g., 2.0%)" },
+        "sef": { "type": "string", "description": "The SEF rate (e.g., 1.0%)" },
+        "total": { "type": "string", "description": "The total tax rate (e.g., 3.0%)" },
+        "examples": { "type": "string", "description": "Examples of LGUs with this rate" }
+      },
+      "required": ["type", "basic", "sef", "total", "examples"]
+    },
+    "User": {
+      "title": "User",
+      "description": "A user of the application",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "description": "The unique ID of the user" },
+        "email": { "type": "string", "format": "email", "description": "The user's email" },
+        "role": { "type": "string", "enum": ["admin", "user"], "description": "The user's role" },
+        "displayName": { "type": "string", "description": "The user's display name" }
+      },
+      "required": ["uid", "email", "role"]
+    },
+    "Location": {
+      "title": "Location",
+      "description": "A municipality or province with its tax rate and assessment levels",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "description": "The name of the location" },
+        "rate": { "type": "number", "description": "The basic tax rate (e.g., 2.0)" },
+        "type": { "type": "string", "description": "The type of location (City or Province)" },
+        "assessmentLevels": {
+          "type": "object",
+          "description": "Assessment levels per property kind and type. For buildings, can be an array of ranges.",
+          "properties": {
+            "land": { "type": "object" },
+            "machinery": { "type": "object" },
+            "building": { 
+              "type": "object",
+              "description": "Map of types to arrays of { max: number, level: number }"
+            },
+            "others": { "type": "object" }
+          }
+        }
+      },
+      "required": ["name", "rate", "type"]
+    }
+  },
+  "firestore": {
+    "/blogPosts/{postId}": {
+      "schema": "BlogPost",
+      "description": "Collection of blog posts"
+    },
+    "/lguRates/{rateId}": {
+      "schema": "LGURate",
+      "description": "Collection of LGU rates"
+    },
+    "/locations/{locationId}": {
+      "schema": "Location",
+      "description": "Collection of locations for the tax calculator"
+    },
+    "/users/{userId}": {
+      "schema": "User",
+      "description": "Collection of user profiles"
+    }
+  }
+}
