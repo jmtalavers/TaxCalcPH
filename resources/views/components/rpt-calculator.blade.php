@@ -46,6 +46,44 @@
             </select>
         </div>
 
+        <!-- Payment Type -->
+        <div class="bg-slate-50 p-6 rounded-2xl border-2 border-slate-100">
+            <label class="block text-sm font-bold text-slate-700 mb-4 uppercase tracking-wide">Payment Type</label>
+            <div class="grid grid-cols-2 gap-3 mb-4">
+                <button 
+                    @click="paymentType = 'annual'" 
+                    :class="paymentType === 'annual' ? 'bg-slate-900 text-white border-slate-900' : 'bg-white text-slate-600 border-slate-200'"
+                    class="py-3 px-2 rounded-xl border-2 font-bold text-xs transition-all uppercase"
+                >Annual</button>
+                <button 
+                    @click="paymentType = 'quarterly'" 
+                    :class="paymentType === 'quarterly' ? 'bg-slate-900 text-white border-slate-900' : 'bg-white text-slate-600 border-slate-200'"
+                    class="py-3 px-2 rounded-xl border-2 font-bold text-xs transition-all uppercase"
+                >Quarterly</button>
+            </div>
+
+            <div x-show="paymentType === 'quarterly'" x-transition class="grid grid-cols-2 gap-4">
+                <div>
+                    <label class="block text-[10px] font-bold text-slate-500 mb-1 uppercase">From Quarter</label>
+                    <select x-model="startQuarter" class="w-full px-3 py-2 bg-white border-2 border-slate-200 rounded-xl outline-none font-bold text-slate-700 text-sm">
+                        <option value="1">1st Qtr</option>
+                        <option value="2">2nd Qtr</option>
+                        <option value="3">3rd Qtr</option>
+                        <option value="4">4th Qtr</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-[10px] font-bold text-slate-500 mb-1 uppercase">To Quarter</label>
+                    <select x-model="endQuarter" class="w-full px-3 py-2 bg-white border-2 border-slate-200 rounded-xl outline-none font-bold text-slate-700 text-sm">
+                        <option value="1" :disabled="startQuarter > 1">1st Qtr</option>
+                        <option value="2" :disabled="startQuarter > 2">2nd Qtr</option>
+                        <option value="3" :disabled="startQuarter > 3">3rd Qtr</option>
+                        <option value="4" :disabled="startQuarter > 4">4th Qtr</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+
         <!-- Payment Timing -->
         <div class="bg-slate-50 p-6 rounded-2xl border-2 border-slate-100">
             <label class="block text-sm font-bold text-slate-700 mb-4 uppercase tracking-wide">Payment Timing</label>
@@ -90,6 +128,10 @@
             
             <div class="mt-6 space-y-3">
                 <div class="flex justify-between text-sm">
+                    <span class="text-slate-500">Payment Period</span>
+                    <span class="font-bold text-slate-700 uppercase" x-text="paymentType === 'annual' ? 'Full Year (4 Qtrs)' : startQuarter + (startQuarter == 1 ? 'st' : startQuarter == 2 ? 'nd' : startQuarter == 3 ? 'rd' : 'th') + ' to ' + endQuarter + (endQuarter == 1 ? 'st' : endQuarter == 2 ? 'nd' : endQuarter == 3 ? 'rd' : 'th') + ' Qtr'"></span>
+                </div>
+                <div class="flex justify-between text-sm">
                     <span class="text-slate-500">Sub-total (Basic + SEF)</span>
                     <span class="font-bold text-slate-700" x-text="formatCurrency(subTotal)"></span>
                 </div>
@@ -121,6 +163,9 @@ function rptCalculator() {
         locationId: 1,
         propertyKind: 'land',
         propertyType: 'res',
+        paymentType: 'annual',
+        startQuarter: 1,
+        endQuarter: 4,
         paymentTiming: 'on-time',
         discountRate: 10,
         monthsDelayed: 0,
@@ -199,7 +244,9 @@ function rptCalculator() {
             return this.assessedValue * (rate / 100);
         },
         get subTotal() {
-            return this.basicTax + (this.assessedValue * 0.01);
+            const annualSubTotal = this.basicTax + (this.assessedValue * 0.01);
+            const numQuarters = this.paymentType === 'annual' ? 4 : Math.max(1, parseInt(this.endQuarter) - parseInt(this.startQuarter) + 1);
+            return (annualSubTotal / 4) * numQuarters;
         },
         get discount() {
             if (this.paymentTiming !== 'early') return 0;

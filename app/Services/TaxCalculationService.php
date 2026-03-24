@@ -14,13 +14,16 @@ class TaxCalculationService
         float $taxRate, 
         float $sefRate = 1.0,
         float $discountRate = 0,
-        int $monthsDelayed = 0
+        int $monthsDelayed = 0,
+        int $numQuarters = 4
     ): array {
         $assessmentLevel = $this->getAssessmentLevel($kind, $type, $marketValue);
         $assessedValue = $marketValue * ($assessmentLevel / 100);
         $basicTax = $assessedValue * ($taxRate / 100);
         $sefTax = $assessedValue * ($sefRate / 100);
-        $subTotal = $basicTax + $sefTax;
+        $annualSubTotal = $basicTax + $sefTax;
+
+        $subTotal = ($annualSubTotal / 4) * $numQuarters;
 
         $discount = $subTotal * ($discountRate / 100);
         
@@ -36,6 +39,8 @@ class TaxCalculationService
             'assessed_value' => $assessedValue,
             'basic_tax' => $basicTax,
             'sef_tax' => $sefTax,
+            'annual_sub_total' => $annualSubTotal,
+            'num_quarters' => $numQuarters,
             'sub_total' => $subTotal,
             'discount' => $discount,
             'penalty' => $penalty,

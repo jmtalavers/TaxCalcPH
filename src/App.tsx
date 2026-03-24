@@ -45,11 +45,40 @@ export default function App() {
   const [propertyKind, setPropertyKind] = useState<string>('land');
   const [propertyType, setPropertyType] = useState<string>('res');
   const [paymentTiming, setPaymentTiming] = useState<'early' | 'on-time' | 'late'>('on-time');
+  const [paymentType, setPaymentType] = useState<'annual' | 'quarterly'>('annual');
+  const [startQuarter, setStartQuarter] = useState<number>(1);
+  const [endQuarter, setEndQuarter] = useState<number>(4);
   const [discountRate, setDiscountRate] = useState<number>(10);
   const [monthsDelayed, setMonthsDelayed] = useState<number>(0);
   const [showResults, setShowResults] = useState(false);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [email, setEmail] = useState('');
+  const [idleMessage, setIdleMessage] = useState('Ready to crunch some numbers?');
+
+  const IDLE_MESSAGES = [
+    "Ready to crunch some numbers?",
+    "I'm basically a calculator with a personality.",
+    "Taxes: The only thing certain besides... well, you know.",
+    "Found any loose change in the couch for that RPT?",
+    "I've solved Minesweeper twice while waiting. Your turn!",
+    "Early payment is like a high-five from your future self.",
+    "I'm here to help you save. Think of me as your financial wingman.",
+    "Just hanging out, waiting for some juicy market values.",
+    "If I had a nickel for every tax I've calculated... I'd owe taxes on them.",
+    "Tax season: Like a marathon, but with more paperwork.",
+    "Don't let the numbers scare you. I'm right here.",
+    "Did you know? 'Tax' comes from the Latin 'taxare', meaning 'to estimate'. I'm very good at it.",
+    "I'm currently 98% math and 2% coffee (metaphorically).",
+    "Ready when you are! No pressure, but the LGU is watching. (Just kidding... mostly.)"
+  ];
+
+  useEffect(() => {
+    const interval = setInterval(() => {
+      const randomMessage = IDLE_MESSAGES[Math.floor(Math.random() * IDLE_MESSAGES.length)];
+      setIdleMessage(randomMessage);
+    }, 8000);
+    return () => clearInterval(interval);
+  }, []);
 
   // --- Advanced Assessment Level Logic ---
   const getAssessmentLevel = (kind: string, type: string, value: number): number => {
@@ -111,7 +140,10 @@ export default function App() {
     const assessedValue = value * (level / 100);
     const basicTax = assessedValue * (location.rate / 100);
     const sefTax = assessedValue * 0.01; 
-    const subTotal = basicTax + sefTax;
+    const annualSubTotal = basicTax + sefTax;
+
+    const numQuarters = paymentType === 'annual' ? 4 : Math.max(1, endQuarter - startQuarter + 1);
+    const subTotal = (annualSubTotal / 4) * numQuarters;
 
     const discount = paymentTiming === 'early' ? subTotal * (discountRate / 100) : 0;
     const penaltyRate = paymentTiming === 'late' ? Math.min(monthsDelayed * 2, 72) : 0;
@@ -123,13 +155,15 @@ export default function App() {
       assessedValue,
       basicTax,
       sefTax,
+      annualSubTotal,
+      numQuarters,
       subTotal,
       discount,
       penalty,
       totalTax,
       monthly: totalTax / 12
     };
-  }, [marketValue, locationId, propertyKind, propertyType, paymentTiming, discountRate, monthsDelayed]);
+  }, [marketValue, locationId, propertyKind, propertyType, paymentTiming, paymentType, startQuarter, endQuarter, discountRate, monthsDelayed]);
 
   const formatCurrency = (num: number) => {
     return new Intl.NumberFormat('en-PH', {
@@ -210,6 +244,15 @@ export default function App() {
               className="bg-white rounded-3xl shadow-2xl shadow-blue-200/50 border border-slate-100 p-8 lg:p-10"
             >
               <div className="space-y-6">
+                {/* Idle Message Status */}
+                <div className="flex items-center gap-2 px-3 py-1.5 bg-blue-50/50 text-blue-600 rounded-xl text-[10px] font-bold uppercase tracking-widest border border-blue-100/50 w-fit">
+                  <span className="relative flex h-1.5 w-1.5">
+                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-blue-400 opacity-75"></span>
+                    <span className="relative inline-flex rounded-full h-1.5 w-1.5 bg-blue-500"></span>
+                  </span>
+                  {idleMessage}
+                </div>
+
                 {/* Market Value Input */}
                 <div>
                   <label className="block text-sm font-bold text-slate-700 mb-2 uppercase tracking-wide">
@@ -292,6 +335,53 @@ export default function App() {
                   </div>
                 </div>
 
+                {/* Payment Type */}
+                <div className="bg-slate-50 p-6 rounded-2xl border-2 border-slate-100">
+                  <label className="block text-sm font-bold text-slate-700 mb-4 uppercase tracking-wide">
+                    Payment Type
+                  </label>
+                  <div className="grid grid-cols-2 gap-3 mb-4">
+                    {(['annual', 'quarterly'] as const).map((type) => (
+                      <button 
+                        key={type}
+                        onClick={() => setPaymentType(type)}
+                        className={`py-3 px-2 rounded-xl border-2 font-bold text-xs transition-all uppercase ${
+                          paymentType === type 
+                            ? 'bg-slate-900 text-white border-slate-900'
+                            : 'bg-white text-slate-600 border-slate-200 hover:border-slate-300'
+                        }`}
+                      >
+                        {type}
+                      </button>
+                    ))}
+                  </div>
+
+                  {paymentType === 'quarterly' && (
+                    <motion.div initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }} className="grid grid-cols-2 gap-4">
+                      <div>
+                        <label className="block text-[10px] font-bold text-slate-500 mb-1 uppercase">From Quarter</label>
+                        <select 
+                          className="w-full px-3 py-2 bg-white border-2 border-slate-200 rounded-xl outline-none font-bold text-slate-700 text-sm"
+                          value={startQuarter}
+                          onChange={(e) => setStartQuarter(Number(e.target.value))}
+                        >
+                          {[1, 2, 3, 4].map(q => <option key={q} value={q}>{q}{q === 1 ? 'st' : q === 2 ? 'nd' : q === 3 ? 'rd' : 'th'} Qtr</option>)}
+                        </select>
+                      </div>
+                      <div>
+                        <label className="block text-[10px] font-bold text-slate-500 mb-1 uppercase">To Quarter</label>
+                        <select 
+                          className="w-full px-3 py-2 bg-white border-2 border-slate-200 rounded-xl outline-none font-bold text-slate-700 text-sm"
+                          value={endQuarter}
+                          onChange={(e) => setEndQuarter(Math.max(startQuarter, Number(e.target.value)))}
+                        >
+                          {[1, 2, 3, 4].map(q => <option key={q} value={q} disabled={q < startQuarter}>{q}{q === 1 ? 'st' : q === 2 ? 'nd' : q === 3 ? 'rd' : 'th'} Qtr</option>)}
+                        </select>
+                      </div>
+                    </motion.div>
+                  )}
+                </div>
+
                 {/* Payment Timing */}
                 <div className="bg-slate-50 p-6 rounded-2xl border-2 border-slate-100">
                   <label className="block text-sm font-bold text-slate-700 mb-4 uppercase tracking-wide">
@@ -320,9 +410,10 @@ export default function App() {
                       <label className="block text-xs font-bold text-slate-500 mb-1 uppercase">Discount Rate (%)</label>
                       <input 
                         type="number" 
+                        min="0"
                         className="w-full px-4 py-2 bg-white border-2 border-slate-200 rounded-xl outline-none font-bold text-slate-700 focus:border-green-500 transition-all"
                         value={discountRate}
-                        onChange={(e) => setDiscountRate(Number(e.target.value))}
+                        onChange={(e) => setDiscountRate(Math.max(0, Number(e.target.value)))}
                       />
                     </motion.div>
                   )}
@@ -332,9 +423,10 @@ export default function App() {
                       <label className="block text-xs font-bold text-slate-500 mb-1 uppercase">Months Delayed</label>
                       <input 
                         type="number" 
+                        min="0"
                         className="w-full px-4 py-2 bg-white border-2 border-slate-200 rounded-xl outline-none font-bold text-slate-700 focus:border-red-500 transition-all"
                         value={monthsDelayed}
-                        onChange={(e) => setMonthsDelayed(Number(e.target.value))}
+                        onChange={(e) => setMonthsDelayed(Math.max(0, Number(e.target.value)))}
                       />
                       <p className="text-[10px] text-slate-400 mt-1 font-medium italic">*2% penalty per month (max 72%)</p>
                     </motion.div>
@@ -368,6 +460,12 @@ export default function App() {
                     </div>
 
                     <div className="space-y-3 mb-8">
+                      <div className="flex justify-between text-sm">
+                        <span className="text-slate-500 font-medium">Payment Period</span>
+                        <span className="font-bold text-slate-700 uppercase">
+                          {paymentType === 'annual' ? 'Full Year (4 Qtrs)' : `${startQuarter}${startQuarter === 1 ? 'st' : startQuarter === 2 ? 'nd' : startQuarter === 3 ? 'rd' : 'th'} to ${endQuarter}${endQuarter === 1 ? 'st' : endQuarter === 2 ? 'nd' : endQuarter === 3 ? 'rd' : 'th'} Qtr`}
+                        </span>
+                      </div>
                       <div className="flex justify-between text-sm">
                         <span className="text-slate-500 font-medium">Sub-total (Basic + SEF)</span>
                         <span className="font-bold text-slate-700">{formatCurrency(results.subTotal)}</span>
