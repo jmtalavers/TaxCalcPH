@@ -354,7 +354,7 @@ export default function App() {
         <div className="max-w-7xl mx-auto px-4 text-center">
           <div className="flex items-center justify-center gap-2 mb-6">
             <Calculator className="text-blue-500 w-6 h-6" />
-            <span className="font-bold text-xl text-white">TaxCalcPH</span>
+            <span className="font-bold text-xl text-white">HYC-TaxCalcPH</span>
           </div>
           <p className="text-sm mb-8">The Philippines' #1 Real Property Tax Resource.</p>
           <div className="flex justify-center gap-6 text-xs uppercase tracking-widest font-bold mb-8">
@@ -363,6 +363,7 @@ export default function App() {
             <a href="#" className="hover:text-white transition-colors">Contact</a>
           </div>
           <p className="text-[10px] opacity-50">© 2024 TaxCalcPH. All rights reserved. Not affiliated with any government agency.</p>
+          <p className="text-[10px] opacity-50">Developed by Horhe</p>
         </div>
       </footer>
     </div>
