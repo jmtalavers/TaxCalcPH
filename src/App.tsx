@@ -25,42 +25,100 @@ const LOCATIONS = [
   { id: 6, name: 'Laguna (Province)', rate: 1.0, type: 'Province' },
 ];
 
+const PROPERTY_KINDS = [
+  { id: 'land', name: 'Land' },
+  { id: 'building', name: 'Building' },
+  { id: 'machinery', name: 'Machinery' },
+  { id: 'others', name: 'Others' },
+];
+
 const PROPERTY_TYPES = [
-  { id: 'res', name: 'Residential', level: 20 },
-  { id: 'com', name: 'Commercial', level: 50 },
-  { id: 'ind', name: 'Industrial', level: 50 },
-  { id: 'agr', name: 'Agricultural', level: 40 },
+  { id: 'res', name: 'Residential' },
+  { id: 'com', name: 'Commercial' },
+  { id: 'ind', name: 'Industrial' },
+  { id: 'agr', name: 'Agricultural' },
 ];
 
 export default function App() {
   const [marketValue, setMarketValue] = useState<string>('');
   const [locationId, setLocationId] = useState<number>(1);
+  const [propertyKind, setPropertyKind] = useState<string>('land');
   const [propertyType, setPropertyType] = useState<string>('res');
   const [showResults, setShowResults] = useState(false);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [email, setEmail] = useState('');
 
+  // --- Advanced Assessment Level Logic ---
+  const getAssessmentLevel = (kind: string, type: string, value: number): number => {
+    if (kind === 'land') {
+      if (type === 'res') return 20;
+      if (type === 'agr') return 40;
+      return 50; // Commercial/Industrial
+    }
+
+    if (kind === 'machinery') {
+      if (type === 'res') return 40;
+      if (type === 'agr') return 40;
+      return 80; // Commercial/Industrial
+    }
+
+    if (kind === 'building') {
+      if (type === 'res') {
+        if (value <= 175000) return 0;
+        if (value <= 300000) return 10;
+        if (value <= 500000) return 20;
+        if (value <= 750000) return 25;
+        if (value <= 1000000) return 30;
+        if (value <= 2000000) return 35;
+        if (value <= 5000000) return 40;
+        if (value <= 10000000) return 50;
+        return 60;
+      }
+      if (type === 'com' || type === 'ind') {
+        if (value <= 300000) return 25;
+        if (value <= 500000) return 30;
+        if (value <= 750000) return 35;
+        if (value <= 1000000) return 40;
+        if (value <= 2000000) return 45;
+        if (value <= 5000000) return 50;
+        if (value <= 10000000) return 60;
+        return 70;
+      }
+      if (type === 'agr') {
+        if (value <= 175000) return 25;
+        if (value <= 300000) return 30;
+        if (value <= 500000) return 35;
+        if (value <= 750000) return 40;
+        if (value <= 1000000) return 45;
+        return 50;
+      }
+    }
+
+    return 20; // Default fallback
+  };
+
   // --- Calculation Logic ---
   const results = useMemo(() => {
     const value = parseFloat(marketValue.replace(/,/g, '')) || 0;
     const location = LOCATIONS.find(l => l.id === locationId);
-    const type = PROPERTY_TYPES.find(t => t.id === propertyType);
+    
+    if (!location || value <= 0) return null;
 
-    if (!location || !type || value <= 0) return null;
-
-    const assessedValue = value * (type.level / 100);
+    const level = getAssessmentLevel(propertyKind, propertyType, value);
+    const assessedValue = value * (level / 100);
     const basicTax = assessedValue * (location.rate / 100);
-    const sefTax = assessedValue * 0.01; // Standard 1% SEF
+    const sefTax = assessedValue * 0.01; 
     const totalTax = basicTax + sefTax;
 
     return {
+      level,
       assessedValue,
       basicTax,
       sefTax,
       totalTax,
       monthly: totalTax / 12
     };
-  }, [marketValue, locationId, propertyType]);
+  }, [marketValue, locationId, propertyKind, propertyType]);
 
   const formatCurrency = (num: number) => {
     return new Intl.NumberFormat('en-PH', {
@@ -162,20 +220,20 @@ export default function App() {
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-                  {/* Location Select */}
+                  {/* Property Kind Select */}
                   <div>
                     <label className="block text-sm font-bold text-slate-700 mb-2 uppercase tracking-wide">
-                      Location (LGU)
+                      Property Kind
                     </label>
                     <div className="relative">
-                      <MapPin className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 w-5 h-5" />
+                      <Building2 className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 w-5 h-5" />
                       <select 
                         className="w-full pl-12 pr-10 py-4 bg-slate-50 border-2 border-slate-100 rounded-2xl appearance-none focus:border-blue-500 transition-all font-semibold text-slate-700"
-                        value={locationId}
-                        onChange={(e) => setLocationId(Number(e.target.value))}
+                        value={propertyKind}
+                        onChange={(e) => setPropertyKind(e.target.value)}
                       >
-                        {LOCATIONS.map(loc => (
-                          <option key={loc.id} value={loc.id}>{loc.name}</option>
+                        {PROPERTY_KINDS.map(kind => (
+                          <option key={kind.id} value={kind.id}>{kind.name}</option>
                         ))}
                       </select>
                       <ChevronDown className="absolute right-4 top-1/2 -translate-y-1/2 text-slate-400 w-5 h-5 pointer-events-none" />
@@ -185,10 +243,10 @@ export default function App() {
                   {/* Property Type Select */}
                   <div>
                     <label className="block text-sm font-bold text-slate-700 mb-2 uppercase tracking-wide">
-                      Property Type
+                      Classification
                     </label>
                     <div className="relative">
-                      <Building2 className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 w-5 h-5" />
+                      <Info className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 w-5 h-5" />
                       <select 
                         className="w-full pl-12 pr-10 py-4 bg-slate-50 border-2 border-slate-100 rounded-2xl appearance-none focus:border-blue-500 transition-all font-semibold text-slate-700"
                         value={propertyType}
@@ -200,6 +258,26 @@ export default function App() {
                       </select>
                       <ChevronDown className="absolute right-4 top-1/2 -translate-y-1/2 text-slate-400 w-5 h-5 pointer-events-none" />
                     </div>
+                  </div>
+                </div>
+
+                {/* Location Select */}
+                <div>
+                  <label className="block text-sm font-bold text-slate-700 mb-2 uppercase tracking-wide">
+                    Location (LGU)
+                  </label>
+                  <div className="relative">
+                    <MapPin className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 w-5 h-5" />
+                    <select 
+                      className="w-full pl-12 pr-10 py-4 bg-slate-50 border-2 border-slate-100 rounded-2xl appearance-none focus:border-blue-500 transition-all font-semibold text-slate-700"
+                      value={locationId}
+                      onChange={(e) => setLocationId(Number(e.target.value))}
+                    >
+                      {LOCATIONS.map(loc => (
+                        <option key={loc.id} value={loc.id}>{loc.name}</option>
+                      ))}
+                    </select>
+                    <ChevronDown className="absolute right-4 top-1/2 -translate-y-1/2 text-slate-400 w-5 h-5 pointer-events-none" />
                   </div>
                 </div>
 
@@ -231,7 +309,11 @@ export default function App() {
 
                     <div className="space-y-3 mb-8">
                       <div className="flex justify-between text-sm">
-                        <span className="text-slate-500">Assessed Value ({PROPERTY_TYPES.find(t => t.id === propertyType)?.level}%)</span>
+                        <span className="text-slate-500">Assessment Level</span>
+                        <span className="font-bold text-slate-700">{results.level}%</span>
+                      </div>
+                      <div className="flex justify-between text-sm">
+                        <span className="text-slate-500">Assessed Value</span>
                         <span className="font-bold text-slate-700">{formatCurrency(results.assessedValue)}</span>
                       </div>
                       <div className="flex justify-between text-sm">
