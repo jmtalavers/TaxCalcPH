@@ -16,7 +16,7 @@ This guide will help you set up the Real Property Tax Calculator on your local m
 4.  Select the database, go to the **Import** tab.
 5.  Choose the `database.sql` file from this project and click **Go**.
     *   This will create the tables and a default admin user.
-    *   **Default Admin:** `jmtalavers@gmail.com` / `admin123`
+    *   **Default Admin:** `your email` / `admin123`
 
 ## Step 2: Project Configuration
 
